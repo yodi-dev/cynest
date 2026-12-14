@@ -1,0 +1,14 @@
+name = "cynest-studio"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cynest-db"
+database_id = "acc26f25-76f4-4386-bf26-3b4ecfb2f6b9"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "cynest-media"

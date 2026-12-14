@@ -1,0 +1,4 @@
+# Salin menjadi .dev.vars (lokal). Untuk produksi: wrangler pages secret put NAMA
+# Buat nilai dengan: npm run hash-password
+ADMIN_PASSWORD_HASH=
+SESSION_SECRET=

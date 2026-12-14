@@ -1,0 +1,48 @@
+{
+  "name": "cynest-studio",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k -n web,api \"vite\" \"npm:dev:api\"",
+    "dev:api": "wrangler pages dev dev-stub --port 8788",
+    "build": "npm run typecheck && vite build",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.server.json",
+    "test": "vitest run",
+    "icons": "node scripts/generate-icons.mjs",
+    "seed:prepare": "node scripts/prepare-seed.mjs",
+    "seed:r2:local": "node scripts/seed-r2.mjs --local",
+    "seed:r2:remote": "node scripts/seed-r2.mjs --remote",
+    "db:migrate:local": "wrangler d1 migrations apply cynest-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply cynest-db --remote",
+    "db:seed:local": "wrangler d1 execute cynest-db --local --file=seed-out/seed.sql",
+    "db:seed:remote": "wrangler d1 execute cynest-db --remote --file=seed-out/seed.sql",
+    "hash-password": "node scripts/hash-password.mjs"
+  },
+  "dependencies": {
+    "@fontsource/bricolage-grotesque": "^5.1.0",
+    "@fontsource/plus-jakarta-sans": "^5.1.0",
+    "@unhead/vue": "^2.0.0",
+    "dexie": "^4.0.0",
+    "hono": "^4.6.0",
+    "vue": "^3.5.0",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250101.0",
+    "@tailwindcss/vite": "^4.0.0",
+    "@types/node": "^22.0.0",
+    "@vitejs/plugin-vue": "^5.2.0",
+    "concurrently": "^9.0.0",
+    "sharp": "^0.33.0",
+    "tailwindcss": "^4.0.0",
+    "typescript": "~5.6.0",
+    "vite": "^6.0.0",
+    "vite-plugin-pwa": "^0.21.0",
+    "vitest": "^2.1.0",
+    "vue-tsc": "^2.1.0",
+    "wrangler": "^4.0.0"
+  }
+}
+
+
