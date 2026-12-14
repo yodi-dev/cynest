@@ -159,8 +159,8 @@ const values = ['Creative', 'Industrial', 'Playful', 'Experimental', 'Approachab
 
         <div class="mt-4 rounded-3xl border border-ink/10 bg-card p-6 md:p-8">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <p class="eyebrow text-primary">[ Alur pemesanan · 4 langkah mudah ] <span class="font-sans normal-case tracking-normal text-muted">Estimasi produksi 3–7 hari kerja</span></p>
-            <RouterLink to="/custom" class="btn btn-primary">Mulai Konsultasi Custom →</RouterLink>
+            <p class="eyebrow text-primary">[ Alur pemesanan · 4 langkah mudah ] <span class="mt-1 block font-sans text-sm font-normal normal-case tracking-normal text-muted md:mt-0 md:inline">Estimasi produksi 3–7 hari kerja</span></p>
+            <RouterLink to="/custom" class="btn btn-primary hidden md:inline-flex">Mulai Konsultasi Custom →</RouterLink>
           </div>
           <ol class="mt-6 grid gap-6 md:grid-cols-4">
             <li v-for="(s, i) in steps" :key="s[0]">
@@ -169,6 +169,7 @@ const values = ['Creative', 'Industrial', 'Playful', 'Experimental', 'Approachab
               <p class="mt-1 text-sm text-muted">{{ s[1] }}</p>
             </li>
           </ol>
+          <RouterLink to="/custom" class="btn btn-primary mt-6 w-full md:hidden">Mulai Konsultasi Custom →</RouterLink>
         </div>
       </div>
     </section>
