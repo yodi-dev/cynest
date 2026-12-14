@@ -87,33 +87,57 @@ const values = ['Creative', 'Industrial', 'Playful', 'Experimental', 'Approachab
         <RouterLink to="/katalog" class="btn btn-outline">Lihat Semua Katalog ({{ products.length }}) →</RouterLink>
       </div>
 
-      <div v-if="loading" class="mt-8 grid gap-4 md:grid-cols-[1.4fr_1fr]"><Skeleton class="h-80" /><Skeleton class="h-80" /></div>
-      <div v-else class="mt-8 grid gap-4 md:grid-cols-[1.4fr_1fr]">
-        <RouterLink v-if="big" :to="`/katalog/${big.slug}`" class="group flex flex-col rounded-3xl bg-primary p-4 text-white md:row-span-2">
-          <img :src="mediaUrl(big.images[0])" :alt="big.name" loading="lazy" class="aspect-[16/10] w-full rounded-2xl object-cover" />
-          <div class="flex flex-1 items-end justify-between gap-4 px-2 pb-2 pt-5">
+      <div v-if="loading" class="mt-8 grid gap-5 lg:grid-cols-[1.18fr_1fr]">
+        <Skeleton class="h-[26rem]" />
+        <div class="grid gap-5">
+          <Skeleton class="h-44" />
+          <div class="grid gap-5 sm:grid-cols-2"><Skeleton class="h-56" /><Skeleton class="h-56" /></div>
+        </div>
+      </div>
+      <div v-else class="mt-8 grid items-stretch gap-5 lg:grid-cols-[1.18fr_1fr]">
+        <RouterLink v-if="big" :to="`/katalog/${big.slug}`" class="group flex flex-col rounded-3xl bg-primary p-4 text-white md:p-5">
+          <div class="min-h-[15rem] flex-1 overflow-hidden rounded-2xl">
+            <img :src="mediaUrl(big.images[0])" :alt="big.name" loading="lazy" class="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
+          </div>
+          <div class="flex items-end justify-between gap-4 px-2 pb-1 pt-5">
             <div>
-              <p class="eyebrow text-highlight">{{ big.badge || 'Pilihan studio' }} · {{ big.material.split('·')[0] }}</p>
-              <h3 class="mt-1 text-2xl font-bold md:text-3xl">{{ big.name }}</h3>
-              <p class="mt-1 text-white/80">{{ big.summary }}</p>
+              <p class="eyebrow text-highlight">01 / {{ big.badge || 'Pilihan studio' }} · {{ big.material.split('·')[0] }}</p>
+              <h3 class="mt-1.5 text-2xl font-bold md:text-[1.7rem]">{{ big.name }}</h3>
+              <p class="mt-1 text-sm text-white/80">{{ big.summary }}</p>
             </div>
-            <p class="shrink-0 text-right font-display text-xl font-bold text-highlight tabular">{{ formatPriceRange(big.price_min, big.price_max) }}<span class="block text-xs font-normal text-white/70">per pcs · min {{ big.min_order_qty }}</span></p>
+            <p class="shrink-0 text-right font-display text-xl font-bold text-highlight tabular">{{ formatPriceRange(big.price_min, big.price_max) }}<span class="block font-sans text-xs font-normal text-white/75">per pcs · min {{ big.min_order_qty }}</span></p>
           </div>
         </RouterLink>
-        <RouterLink v-for="p in small" :key="p.id" :to="`/katalog/${p.slug}`" class="flex gap-4 rounded-3xl border border-ink/10 bg-card p-4">
-          <img :src="mediaUrl(p.images[0])" :alt="p.name" loading="lazy" class="size-28 shrink-0 rounded-2xl object-cover md:size-32" />
-          <div class="self-center">
-            <p class="eyebrow text-primary">{{ p.material.split('·')[0] }}</p>
-            <h3 class="mt-1 text-lg font-bold">{{ p.name }}</h3>
-            <p class="mt-1 line-clamp-2 text-sm text-muted">{{ p.summary }}</p>
-            <p class="mt-2 font-bold text-primary tabular">start from {{ formatShort(p.price_min) }} / pcs</p>
+
+        <div class="flex flex-col gap-5">
+          <RouterLink v-if="small[0]" :to="`/katalog/${small[0].slug}`" class="group flex flex-col gap-4 rounded-3xl border border-ink/10 bg-card p-4 sm:flex-row sm:items-center md:p-5">
+            <img :src="mediaUrl(small[0].images[0])" :alt="small[0].name" loading="lazy" class="aspect-[4/3] w-full shrink-0 rounded-2xl object-cover sm:h-36 sm:w-48" />
+            <div class="min-w-0 flex-1">
+              <p class="eyebrow text-primary">02 / {{ small[0].material.split('·')[0] }}</p>
+              <h3 class="mt-1 text-xl font-bold">{{ small[0].name }}</h3>
+              <p class="mt-1 line-clamp-2 text-sm text-muted">{{ small[0].summary }}</p>
+              <p class="mt-2.5 font-bold text-primary tabular">start from {{ formatShort(small[0].price_min) }} / pcs</p>
+            </div>
+          </RouterLink>
+
+          <div class="grid flex-1 gap-5 sm:grid-cols-2">
+            <RouterLink v-if="small[1]" :to="`/katalog/${small[1].slug}`" class="group flex flex-col justify-between rounded-3xl border border-ink/10 bg-card p-4">
+              <img :src="mediaUrl(small[1].images[0])" :alt="small[1].name" loading="lazy" class="aspect-[16/10] w-full rounded-2xl object-cover" />
+              <div class="pt-3">
+                <h3 class="text-base font-bold leading-snug">{{ small[1].name }}</h3>
+                <p class="mt-1 font-bold text-primary tabular">start from {{ formatShort(small[1].price_min) }} / pcs</p>
+              </div>
+            </RouterLink>
+
+            <div class="flex flex-col justify-between rounded-3xl bg-accent p-6" :class="{ 'sm:col-span-2': !small[1] }">
+              <div>
+                <p class="eyebrow text-primary-deep">[ 04 / Custom lab ]</p>
+                <h3 class="mt-2 text-2xl font-bold leading-tight">Punya ide liar di luar katalog?</h3>
+                <p class="mt-2 text-sm leading-relaxed text-ink/85">Plakat, medali, souvenir event, atau pajangan custom.</p>
+              </div>
+              <RouterLink to="/custom" class="btn btn-primary mt-5 w-full">Ajukan Ide Custom →</RouterLink>
+            </div>
           </div>
-        </RouterLink>
-        <div class="rounded-3xl bg-accent p-6 md:col-start-2">
-          <p class="eyebrow text-primary-deep">[ 04 / Custom lab ]</p>
-          <h3 class="mt-2 text-2xl font-bold">Punya ide liar di luar katalog?</h3>
-          <p class="mt-2 text-sm">Plakat, medali, souvenir event, atau pajangan custom.</p>
-          <RouterLink to="/custom" class="btn btn-primary mt-4 w-full">Ajukan Ide Custom →</RouterLink>
         </div>
       </div>
       <p v-if="!loading && !products.length" class="mt-8 rounded-2xl bg-card p-6 text-center text-muted">Katalog sedang disiapkan. Hubungi kami lewat WhatsApp untuk info produk terbaru.</p>
