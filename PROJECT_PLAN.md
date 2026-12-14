@@ -85,7 +85,7 @@ Tidak ada *override* stack; seluruh komponen mengikuti *Default Tech Stack* agar
 ### Fase 4: Eksekusi Pengembangan (Vertical Slice & PWA) — `[SANGAT WAJIB — SEDANG BERJALAN]`
 - [x] **Fondasi Proyek:** Setup Vue 3 + Vite + Tailwind + Vue Router, `.gitignore`, `.env.example`, konfigurasi `vite-plugin-pwa` (Manifest, ikon 192/512, *maskable*, `apple-touch-icon`, strategi *precache* & update), setup Cloudflare Pages Functions + D1 + R2, Auth admin, dan Repository Layer.
 - [x] **Vertical Slice 1:** Landing Page Profil Studio & Design System (visual polish tinggi + data profil studio).
-- [ ] **Vertical Slice 2:** Katalog Publik (filter & detail produk) + Dashboard Manajemen Produk & Upload Foto ke R2.
+- [x] **Vertical Slice 2:** Katalog Publik (filter & detail produk) + Dashboard Manajemen Produk & Upload Foto ke R2.
 - [ ] **Vertical Slice 3:** Form Order & *Custom Order* Publik (simpan D1 + lampiran referensi ke R2 → redirect WhatsApp) + Dashboard Manajemen Order & Status Produksi/Pembayaran.
 - [ ] **Vertical Slice 4:** Dashboard Manajemen Keuangan (pemasukan dari order DP/Lunas, catat pengeluaran, ringkasan omzet & profit bulanan, serta **Export CSV/JSON**).
 - [ ] `[SKIP]` Restore JSON lokal sebagai penyimpanan utama (diganti sinkronisasi D1, dengan Export CSV/JSON khusus untuk arsip laporan).

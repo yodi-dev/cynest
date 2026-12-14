@@ -121,10 +121,10 @@ async function del() {
             <div v-for="(k, i) in images" :key="k" class="relative overflow-hidden rounded-xl bg-card">
               <img :src="mediaUrl(k)" alt="" class="aspect-square w-full object-cover" />
               <span v-if="i === 0" class="absolute left-1 top-1 rounded bg-ink px-1.5 py-0.5 text-[10px] font-bold text-highlight">UTAMA</span>
-              <div class="absolute inset-x-0 bottom-0 flex justify-between bg-black/55 text-white">
-                <button type="button" class="size-9" aria-label="Geser kiri" @click="move(i, -1)">←</button>
-                <button type="button" class="size-9" aria-label="Hapus foto" @click="images.splice(i, 1)">🗑</button>
-                <button type="button" class="size-9" aria-label="Geser kanan" @click="move(i, 1)">→</button>
+              <div class="absolute inset-x-0 bottom-0 flex divide-x divide-white/20 bg-ink/85 text-white">
+                <button type="button" class="grid min-h-11 flex-1 place-items-center text-base font-bold" aria-label="Geser kiri" @click="move(i, -1)">←</button>
+                <button type="button" class="grid min-h-11 flex-1 place-items-center text-base" aria-label="Hapus foto" @click="images.splice(i, 1)">🗑</button>
+                <button type="button" class="grid min-h-11 flex-1 place-items-center text-base font-bold" aria-label="Geser kanan" @click="move(i, 1)">→</button>
               </div>
             </div>
             <label v-if="images.length < 6" class="grid aspect-square cursor-pointer place-items-center rounded-xl border-2 border-dashed border-ink/30 bg-card text-center text-sm font-semibold" :class="{ 'pointer-events-none opacity-50': !online || uploading || isLocal }">
