@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useHead } from '@unhead/vue'
 import { useCatalog } from '@/composables/useCatalog'
@@ -15,19 +15,23 @@ const router = useRouter()
 const { categories, products, loading, error, reload } = useCatalog()
 const cart = useCart()
 
-const q = ref('')
-const activeCat = ref<string>('all')
-
 const byCat = computed(() => {
-  const term = q.value.trim().toLowerCase()
   return categories.value
-    .filter((c) => activeCat.value === 'all' || c.id === activeCat.value)
     .map((c) => {
       const items = products.value.filter((p) => p.category_id === c.id)
-      const hit = !term || c.name.toLowerCase().includes(term) || c.description.toLowerCase().includes(term) || items.some((p) => (p.name + p.material + p.summary).toLowerCase().includes(term))
-      return { c, items, hit }
+      const photos: string[] = []
+      for (const item of items) {
+        if (item.images[0] && !photos.includes(item.images[0])) photos.push(item.images[0])
+      }
+      for (const item of items) {
+        for (const img of item.images) {
+          if (photos.length >= 3) break
+          if (img && !photos.includes(img)) photos.push(img)
+        }
+      }
+      return { c, items, photos: photos.slice(0, 3) }
     })
-    .filter((x) => x.hit && x.items.length)
+    .filter((x) => x.items.length)
 })
 
 const openProduct = computed(() => products.value.find((p) => p.slug === route.params.slug))
@@ -50,44 +54,95 @@ const select = (slug: string) => slug !== route.params.slug && router.replace(`/
 
 <template>
   <div class="mx-auto max-w-[1200px] px-5 pb-24 pt-8 md:px-8 md:pt-10">
-    <section class="relative">
-      <span class="eyebrow tab-shape inline-block bg-primary px-5 py-2.5 text-highlight">Katalog kategori · {{ categories.length }} koleksi studio</span>
-      <div class="rounded-b-[1.75rem] rounded-tr-[1.75rem] bg-primary p-6 md:p-10">
-        <h1 class="text-3xl font-extrabold text-white md:text-4xl">Jelajahi Karya Berdasarkan Kategori</h1>
-        <p class="mt-3 max-w-2xl text-white/85">Klik kartu kategori untuk melihat galeri lengkap &amp; masukkan beberapa varian ke keranjang sekaligus.</p>
-        <div class="mt-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <label class="block w-full lg:max-w-sm"><span class="sr-only">Cari produk</span>
-            <input v-model="q" type="search" class="input !rounded-full !bg-white" placeholder="Cari kategori, ganci, frame, plakat..." />
-          </label>
-          <div class="flex flex-wrap gap-2" role="group" aria-label="Filter kategori">
-            <button class="chip !border-transparent !bg-primary-deep !text-white" :aria-pressed="activeCat === 'all'" :class="{ '!bg-highlight !text-ink': activeCat === 'all' }" @click="activeCat = 'all'">Semua ({{ categories.length }})</button>
-            <button v-for="c in categories" :key="c.id" class="chip !border-transparent !bg-primary-deep !text-white" :class="{ '!bg-highlight !text-ink': activeCat === c.id }" :aria-pressed="activeCat === c.id" @click="activeCat = c.id">{{ c.name.replace(/\(.*\)/, '').split(' & ')[0].trim() }}</button>
-          </div>
-        </div>
+    <!-- Clean Editorial Header (Figcraft PUB-D2 / PUB-M2) -->
+    <section class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div class="max-w-2xl">
+        <span class="tag-label">[ 02 · Katalog kategori ]</span>
+        <h1 class="mt-3 text-3xl font-extrabold md:text-5xl">Jelajahi Karya Berdasarkan Kategori</h1>
+        <p class="mt-3 text-sm text-muted md:text-base">
+          <span class="md:hidden">Ketuk salah satu kategori untuk melihat galeri karya &amp; masukkan beberapa varian ke keranjang.</span>
+          <span class="hidden md:inline">Klik salah satu kategori untuk melihat galeri karya &amp; masukkan beberapa varian ke keranjang.</span>
+        </p>
+        <p class="eyebrow mt-4 inline-flex items-center rounded-full bg-ink/5 px-3.5 py-1.5 text-primary md:hidden">
+          {{ categories.length + 1 }} koleksi · Bisa satuan &amp; event
+        </p>
+      </div>
+      <div class="hidden shrink-0 rounded-2xl border border-ink/10 bg-ink/[0.04] px-4 py-2.5 text-right md:block">
+        <p class="eyebrow text-primary">{{ categories.length + 1 }} koleksi studio</p>
+        <p class="mt-0.5 text-xs font-bold text-ink">Bisa Satuan · Bisa Event</p>
       </div>
     </section>
 
     <div v-if="loading" class="mt-8 grid gap-5 md:grid-cols-2"><Skeleton v-for="n in 4" :key="n" class="h-96" /></div>
     <EmptyState v-else-if="error" title="Katalog belum bisa dimuat" :text="error"><button class="btn btn-primary" @click="reload">Coba lagi</button></EmptyState>
-    <EmptyState v-else-if="!byCat.length" title="Tidak ada hasil" text="Coba kata kunci lain atau ajukan custom order."><RouterLink to="/custom" class="btn btn-primary">Ajukan Custom Order →</RouterLink></EmptyState>
+    <EmptyState v-else-if="!byCat.length" title="Katalog belum tersedia" text="Ajukan custom order langsung ke studio."><RouterLink to="/custom" class="btn btn-primary">Ajukan Custom Order →</RouterLink></EmptyState>
 
     <div v-else class="mt-8 grid gap-5 md:grid-cols-2">
-      <article v-for="({ c, items }, n) in byCat" :key="c.id" class="rounded-3xl border-2 border-ink bg-card p-3 md:p-4">
-        <button class="grid w-full grid-cols-[2fr_1fr] gap-2 text-left" :aria-label="`Buka galeri ${c.name}`" @click="open(items[0].slug)">
-          <img :src="mediaUrl(items[0].images[0])" :alt="items[0].name" loading="lazy" class="row-span-2 aspect-square h-full w-full rounded-2xl object-cover" />
-          <img v-if="items[1] || items[0].images[1]" :src="mediaUrl(items[1]?.images[0] ?? items[0].images[1])" alt="" loading="lazy" class="aspect-[4/3] w-full rounded-2xl object-cover" />
-          <img v-if="items[2] || items[0].images[2]" :src="mediaUrl(items[2]?.images[0] ?? items[0].images[2])" alt="" loading="lazy" class="aspect-[4/3] w-full rounded-2xl object-cover" />
+      <article v-for="({ c, items, photos }, n) in byCat" :key="c.id" class="flex flex-col rounded-3xl border-2 border-ink bg-card p-3 md:p-4">
+        <button
+          class="grid h-56 w-full gap-2 overflow-hidden rounded-2xl text-left sm:h-64"
+          :class="photos.length >= 3 ? 'grid-cols-[2fr_1fr] grid-rows-2' : photos.length === 2 ? 'grid-cols-[1.5fr_1fr] grid-rows-1' : 'grid-cols-1 grid-rows-1'"
+          :aria-label="`Buka galeri ${c.name}`"
+          @click="open(items[0].slug)"
+        >
+          <img
+            v-if="photos[0]"
+            :src="mediaUrl(photos[0])"
+            :alt="items[0].name"
+            loading="lazy"
+            class="h-full min-h-0 w-full rounded-2xl object-cover"
+            :class="photos.length >= 3 ? 'row-span-2' : ''"
+          />
+          <img
+            v-if="photos[1]"
+            :src="mediaUrl(photos[1])"
+            alt=""
+            loading="lazy"
+            class="h-full min-h-0 w-full rounded-2xl object-cover"
+          />
+          <img
+            v-if="photos[2]"
+            :src="mediaUrl(photos[2])"
+            alt=""
+            loading="lazy"
+            class="h-full min-h-0 w-full rounded-2xl object-cover"
+          />
         </button>
-        <div class="px-1 pb-1 pt-4">
+        <div class="flex flex-1 flex-col px-1 pb-1 pt-4">
           <div class="flex items-center justify-between gap-2">
             <p class="eyebrow text-primary">{{ String(n + 1).padStart(2, '0') }} / {{ c.badge || 'Koleksi' }} · {{ items.length }} karya</p>
-            <span class="tag-label">Start from {{ formatShort(Math.min(...items.map((p) => p.price_min))) }}</span>
+            <span class="tag-label shrink-0">Start from {{ formatShort(Math.min(...items.map((p) => p.price_min))) }}</span>
           </div>
           <h2 class="mt-2 text-2xl font-bold">{{ c.name }}</h2>
-          <p class="mt-1 text-sm text-muted">{{ c.description }}</p>
-          <div class="mt-4 flex items-center justify-between gap-3 border-t border-ink/10 pt-3">
-            <p class="text-sm">{{ [c.min_order_label, c.lead_time_label].filter(Boolean).join(' · ') }}</p>
-            <button class="btn btn-primary" @click="open(items[0].slug)">Buka Galeri ({{ items.length }}) →</button>
+          <p class="mb-4 mt-1 text-sm text-muted">{{ c.description }}</p>
+          <div class="mt-auto flex items-center justify-between gap-3 border-t border-ink/10 pt-3.5">
+            <p class="text-xs text-muted sm:text-sm">{{ [c.min_order_label, c.lead_time_label].filter(Boolean).join(' · ') }}</p>
+            <button class="btn btn-primary shrink-0 whitespace-nowrap !px-4 !text-xs sm:!px-5 sm:!text-sm" @click="open(items[0].slug)">
+              Buka Galeri<span class="hidden sm:inline">&nbsp;({{ items.length }})</span> →
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Kartu 06: Lain-Lain (Custom Bebas) -->
+      <article class="flex flex-col rounded-3xl border-2 border-ink bg-card p-3 md:p-4">
+        <RouterLink to="/custom" class="grid h-56 w-full grid-cols-[2fr_1fr] grid-rows-2 gap-2 overflow-hidden rounded-2xl text-left sm:h-64" aria-label="Ajukan Custom Order Lain-Lain">
+          <img src="/img/workspace-design.webp" alt="Konsultasi & desain custom studio Cynest" loading="lazy" class="row-span-2 h-full min-h-0 w-full rounded-2xl object-cover" />
+          <img src="/img/hero-workshop.webp" alt="" loading="lazy" class="h-full min-h-0 w-full rounded-2xl object-cover" />
+          <img src="/img/laser-wood.webp" alt="" loading="lazy" class="h-full min-h-0 w-full rounded-2xl object-cover" />
+        </RouterLink>
+        <div class="flex flex-1 flex-col px-1 pb-1 pt-4">
+          <div class="flex items-center justify-between gap-2">
+            <p class="eyebrow text-primary">{{ String(byCat.length + 1).padStart(2, '0') }} / Custom Lab · Ide Bebas</p>
+            <span class="tag-label shrink-0">Konsultasi</span>
+          </div>
+          <h2 class="mt-2 text-2xl font-bold">Lain-Lain (Custom Bebas)</h2>
+          <p class="mb-4 mt-1 text-sm text-muted">Custom suka-suka di luar list produk Cynest — alur Konsultasi → Desain → Deal → Proses.</p>
+          <div class="mt-auto flex items-center justify-between gap-3 border-t border-ink/10 pt-3.5">
+            <p class="text-xs text-muted sm:text-sm">Bebas bentuk &amp; bahan · 3–7 hari</p>
+            <RouterLink to="/custom" class="btn btn-primary shrink-0 whitespace-nowrap !px-4 !text-xs sm:!px-5 sm:!text-sm">
+              Ajukan Custom →
+            </RouterLink>
           </div>
         </div>
       </article>
@@ -96,7 +151,7 @@ const select = (slug: string) => slug !== route.params.slug && router.replace(`/
     <section class="mt-10 flex flex-col items-start justify-between gap-4 rounded-3xl bg-accent p-6 md:flex-row md:items-center md:p-8">
       <div>
         <p class="eyebrow text-primary-deep">[ Custom lab · ide bebas ]</p>
-        <h2 class="mt-1 text-2xl font-extrabold">Belum ketemu bentuk yang dicari? Bisa request custom!</h2>
+        <h2 class="mt-1 text-2xl font-extrabold">Belum ketemu bentuk yang dicari? Bisa request custom.</h2>
         <p class="mt-1">Kirim sketsa atau foto ide kamu — langsung terhubung ke WhatsApp studio.</p>
       </div>
       <RouterLink to="/custom" class="btn btn-primary shrink-0">Ajukan Custom Order →</RouterLink>

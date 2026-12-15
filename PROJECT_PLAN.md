@@ -82,13 +82,14 @@ Tidak ada *override* stack; seluruh komponen mengikuti *Default Tech Stack* agar
   - Tata letak nyaman untuk iPad *portrait* & *landscape* serta memperhatikan *safe area inset*.
   - Siapkan *Empty state*, *Loading skeleton*, *Offline indicator*, dan *Error state*.
 
-### Fase 4: Eksekusi Pengembangan (Vertical Slice & PWA) — `[SANGAT WAJIB — SEDANG BERJALAN]`
+### Fase 4: Eksekusi Pengembangan (Vertical Slice & PWA) — `[SANGAT WAJIB — SELESAI]`
 - [x] **Fondasi Proyek:** Setup Vue 3 + Vite + Tailwind + Vue Router, `.gitignore`, `.env.example`, konfigurasi `vite-plugin-pwa` (Manifest, ikon 192/512, *maskable*, `apple-touch-icon`, strategi *precache* & update), setup Cloudflare Pages Functions + D1 + R2, Auth admin, dan Repository Layer.
 - [x] **Vertical Slice 1:** Landing Page Profil Studio & Design System (visual polish tinggi + data profil studio).
 - [x] **Vertical Slice 2:** Katalog Publik (filter & detail produk) + Dashboard Manajemen Produk & Upload Foto ke R2.
-- [ ] **Vertical Slice 3:** Form Order & *Custom Order* Publik (simpan D1 + lampiran referensi ke R2 → redirect WhatsApp) + Dashboard Manajemen Order & Status Produksi/Pembayaran.
-- [ ] **Vertical Slice 4:** Dashboard Manajemen Keuangan (pemasukan dari order DP/Lunas, catat pengeluaran, ringkasan omzet & profit bulanan, serta **Export CSV/JSON**).
-- [ ] `[SKIP]` Restore JSON lokal sebagai penyimpanan utama (diganti sinkronisasi D1, dengan Export CSV/JSON khusus untuk arsip laporan).
+- [x] **Vertical Slice 3:** Form Order & *Custom Order* Publik (simpan D1 + lampiran referensi ke R2 → redirect WhatsApp) + Dashboard Manajemen Order & Status Produksi/Pembayaran.
+- [x] **Vertical Slice 4:** Dashboard Manajemen Keuangan (pemasukan dari order DP/Lunas, catat pengeluaran, ringkasan omzet & profit bulanan, serta **Export CSV/JSON**).
+- [x] **Penyelarasan Figcraft & Struktur 6 Kategori (`v0.2.0`):** Sinkronisasi UI Desktop, Mobile, dan iPad PWA terhadap [cynest-ui-prototype.figcraft](file:///d:/Freelance/web-hari/design/cynest-ui-prototype.figcraft), serta pembaruan katalog menjadi 6 segmen (*Hobby Enthusiast, Room Decor, Family & Bestfriend, Institutions, Gift & Wedding, Lain-Lain / Custom Bebas*).
+- [x] `[SKIP]` Restore JSON lokal sebagai penyimpanan utama (diganti sinkronisasi D1, dengan Export CSV/JSON khusus untuk arsip laporan).
 
 ### Fase 5: QA, Uji Offline, Keamanan & Performa — `[WAJIB]`
 - [ ] **Uji PWA iPad & Mobile:** Install via Safari iPad (*Add to Home Screen*) dan Chrome/Android; cek ikon, mode *standalone*, dan rotasi layar *portrait/landscape*.
@@ -111,8 +112,8 @@ Tidak ada *override* stack; seluruh komponen mengikuti *Default Tech Stack* agar
 
 ---
 
-## 5. Gerbang Persetujuan & Langkah Selanjutnya
+## 5. Status & Langkah Selanjutnya
 
-> **Status Saat Ini:** **Fase 1 & Fase 2 selesai** dan siap direview pada [ARCHITECTURE.md](file:///d:/Freelance/web-hari/ARCHITECTURE.md). Belum ada kode aplikasi yang ditulis sebelum arsitektur, design tokens (Palet 01 + Palet 02 alternatif), dan skema database disetujui.
+> **Status Saat Ini (`v0.2.0`):** **Fase 1 – Fase 4 selesai.** Seluruh web publik (6 kategori segmen, lightbox, keranjang multi-item, custom order → WhatsApp) dan dashboard iPad PWA (ringkasan, order, katalog, keuangan, konten, pengaturan) sudah selaras dengan prototipe Figcraft serta lolos `npm run build` dan `npm test`.
 
-Jika arsitektur & skema data di `ARCHITECTURE.md` sudah oke, kita siap langsung masuk ke **Fase 3 & Fase 4** (Setup Proyek Vue 3 + Vite + Tailwind + PWA + Cloudflare & Vertical Slice 1: Landing Page Cynest Creative Studio).
+Langkah berikutnya adalah **Fase 5** (QA end-to-end, uji PWA & mode offline iPad/mobile, audit keamanan, serta optimasi performa Lighthouse) dan **Fase 6** (`robots.txt`, `sitemap.xml`, `noindex` `/admin/*`, serta Cloudflare Web Analytics) sebelum deployment produksi di **Fase 7**.

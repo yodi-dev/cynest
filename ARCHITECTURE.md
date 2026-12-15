@@ -75,18 +75,19 @@ Hasil adaptasi [palet 02 (alternatif).jpg](file:///d:/Freelance/web-hari/aset/pa
 
 ### A. Rute Publik (SEO-Indexed, Open Graph Ready)
 - `/` — **Landing Page Studio (Konsep A Editorial Craft + Top Menu Konsep C):** Hero *folder-tab*, marquee strip, bento 3 karya pilihan, 3 pilar layanan & alur 4 langkah, galeri *workshop*, serta footer komponen.
-- `/katalog` — **Katalog Kategori Bento:** 4 kartu kategori bento (`Ganci`, `Frame`, `Plakat`, `Souvenir & Medali`), **Gallery Lightbox Modal** (multi-foto + tambah ke keranjang), **Floating Cart Pill**, dan **Drawer Keranjang & Checkout Multi-Item** (termasuk *deep-link* `?kategori=` / `?karya=`).
+- `/katalog` — **Katalog Kategori Bento:** 5 kategori segmen di D1 (`Hobby Enthusiast`, `Room Decor`, `Family & Bestfriend`, `Institutions`, `Gift & Wedding`) + kartu ke-6 **Lain-Lain (Custom Bebas)** menuju `/custom`, **Gallery Lightbox Modal** (multi-foto + tambah ke keranjang), **Floating Cart Pill**, dan **Drawer Keranjang & Checkout Multi-Item** (termasuk input opsional `Alamat Pengiriman` & *deep-link* `/katalog/:slug`).
 - `/custom` — **Request Custom Order:** Form konsultasi/pesanan ide bebas (pilih kategori/material chips, estimasi qty, target deadline, deskripsi ide, dan upload gambar referensi maks 3MB) → simpan D1 → buka WhatsApp.
 
 ### B. Rute Dashboard Admin (`/admin/*` — `noindex, nofollow`, Code-Split, iPad-First)
 - `/admin/login` (`ADM-01`) — Login Single-Owner.
 - `/admin` (`ADM-02`) — Ringkasan Studio (4 KPI aktif, order perlu tindakan, arus kas, status web publik, & shortcut cepat).
 - `/admin/order` (`ADM-03`) — **Daftar Order** minimalis dengan pencarian, **Filter Tanggal**, **Filter Status Order**, dan **Urutkan (*Order By*)**.
-- `/admin/order/:id` (`ADM-03B`) — **Detail Order** terpisah (rincian multi-item keranjang/custom, pipeline 4 tahap, penetapan harga final + ongkir, riwayat order, & tombol `Catat DP / Lunas`).
-- `/admin/katalog` (`ADM-04`) — Manajemen Katalog & Galeri (grid kartu karya, drawer **Edit Karya & Galeri Lightbox** `ADM-04B`, modal **Kelola 4 Kategori Bento** `ADM-04C`, kompresi WebP otomatis ke R2).
+- `/admin/order/:id` (`ADM-03B`) — **Detail Order** terpisah (rincian multi-item keranjang/custom, pipeline 4 tahap, penetapan harga final + ongkir, alamat pengiriman, riwayat order, tombol `Catat DP / Lunas`, `Cetak Invoice`, & `Cetak Resi`).
+- `/admin/order/:id/cetak` — **Halaman Cetak Dokumen (`Invoice A4` & `Resi Pengiriman A6`):** Editor cepat baris item invoice, ongkir, no. invoice/tanggal kirim, serta cetak/simpan PDF berbasis `@media print`.
+- `/admin/katalog` (`ADM-04`) — Manajemen Katalog & Galeri (grid kartu karya, drawer **Edit Karya & Galeri Lightbox** `ADM-04B`, panel **Kelola Kategori Bento** `ADM-04C`, kompresi WebP otomatis ke R2).
 - `/admin/keuangan` (`ADM-05`) — Buku kas pemasukan & pengeluaran, filter transaksi, export CSV/JSON, & modal **Catat Transaksi** `ADM-05B`.
 - `/admin/konten` (`ADM-06`) — **Konten Web Publik:** status operasional (`OPEN ORDER` / `FULL SLOT` / `TUTUP`), headline & subheadline hero, marquee, estimasi pengerjaan, 3 slot karya unggulan Beranda, dan 4 foto workshop (`HERO` & `FIG. 01–03`).
-- `/admin/pengaturan` (`ADM-07`) — Profil studio, kontak WhatsApp & IG, template pembuka pesan WA, switcher `Palet 01` vs `Palet 02`, status cache IndexedDB, & ganti sandi.
+- `/admin/pengaturan` (`ADM-07`) — Profil studio, kontak WhatsApp & IG, email studio, info rekening & terms invoice, template pembuka pesan WA, switcher `Palet 01` vs `Palet 02`, status cache IndexedDB, & ganti sandi.
 
 ---
 
@@ -201,6 +202,8 @@ CREATE TABLE IF NOT EXISTS orders (
   order_type TEXT NOT NULL CHECK (order_type IN ('cart', 'custom')),
   customer_name TEXT NOT NULL,
   customer_whatsapp TEXT NOT NULL,
+  customer_address TEXT NOT NULL DEFAULT '',
+  shipping_cost INTEGER NOT NULL DEFAULT 0,
   title TEXT NOT NULL,
   material_pref TEXT NOT NULL DEFAULT '',
   total_items INTEGER NOT NULL DEFAULT 1,
@@ -302,7 +305,7 @@ db.version(1).stores({
 | `POST /api/public/orders` | Publik | Simpan order keranjang multi-item (`orders` + `order_items[]`) atau `custom` ke D1, kembalikan `order_code` |
 | `POST /api/admin/login` & `/logout` & `GET /api/admin/me` | Admin | Autentikasi & cek sesi Single-Owner |
 | `GET/PUT /api/admin/settings` | Admin | Update profil studio, kontak WA, konten publik (`ADM-06`), & `active_palette` (`ADM-07`) |
-| `GET/POST/PUT/DELETE /api/admin/categories` | Admin | Manajemen 4 kategori bento (`ADM-04C`) |
+| `GET/POST/PUT/DELETE /api/admin/categories` | Admin | Manajemen kategori bento (`ADM-04C`) |
 | `GET/POST/PUT/DELETE /api/admin/products` | Admin | Manajemen produk katalog & galeri lightbox (`ADM-04B`) |
 | `POST /api/admin/media` | Admin | Upload foto produk & workshop WebP ke R2 |
 | `GET/POST/PATCH/DELETE /api/admin/orders` & `GET /api/admin/orders/:id` | Admin | Daftar order (filter tanggal/status & `sort`), order manual, detail multi-item, status produksi, & `final_price` |
@@ -312,17 +315,21 @@ db.version(1).stores({
 
 ---
 
-## 8. Seed Data Katalog Awal (Harga Dummy dari `aset/FOTO-clean/`)
+## 8. Seed Data Katalog Awal (`aset/FOTO-clean/` & `aset/internet-samples/`)
 
-Data awal ini dipakai sebagai *seed* agar halaman publik langsung hidup dan selaras dengan prototipe Figcraft, lalu seluruh foto, harga, dan deskripsi bisa diubah kapan saja lewat Dashboard iPad:
+Data awal ini dipakai sebagai *seed* agar halaman publik langsung hidup dengan **5 kategori segmen** (+ kartu ke-6 **Lain-Lain (Custom Bebas)** ke `/custom`) dan selaras dengan prototipe Figcraft, lalu seluruh foto, harga, dan deskripsi bisa diubah kapan saja lewat Dashboard iPad:
 
-| Kategori Bento | Nama Karya Awal | Harga Tampil Dummy | Foto Seed (`aset/FOTO-clean/`) |
+| Kategori Bento | Nama Karya Awal | Harga Tampil Awal | Foto Seed |
 | :--- | :--- | :--- | :--- |
-| `01 · Gantungan Kunci (Ganci)` | Ganci Akrilik Karakter Custom | `6k – 10k / pcs` | `ganci-akrilik.png`, `ganci-pouch.png`, `ganci-laser.png` |
-| `01 · Gantungan Kunci (Ganci)` | Ganci Kayu Charm 3D | `start from 5k / pcs` | `ganci-kayu-charm.png` |
-| `01 · Gantungan Kunci (Ganci)` | Ganci Kayu Frame Polaroid | `start from 8k / pcs` | `ganci-kayu-frame.png` |
-| `02 · Frame Foto Meja & Pajangan` | Frame Foto Meja IG | `start from 10k / pcs` | `frame-foto.png` |
-| `03 · Plakat Wisuda & Penghargaan` | Plakat Wisuda Kayu Solid | `HARGA CUSTOM` | `plakat-wisuda.png` |
-| `04 · Souvenir & Medali Event` | Medali Event & Pita Custom | `MIN. 10 PCS` | `medali-craft.png` |
+| `01 · Hobby Enthusiast` | Display Diecast & Motor/Car Custom | `45k – 95k / pcs` | `hobby-display.jpg`, `laser-wood.png` |
+| `01 · Hobby Enthusiast` | Ganci & Charm Music / Coffee / Adventure | `start from 15k / pcs` | `ganci-akrilik.png`, `ganci-laser.png` |
+| `02 · Room Decor` | Jam Dinding Kayu & Lampu Hias LED | `85k – 165k / pcs` | `room-decor.jpg`, `laser-wood.png` |
+| `02 · Room Decor` | Frame Foto & Poster Art Print | `45k – 110k / pcs` | `frame-foto.png` |
+| `03 · Family & Bestfriend` | Ganci Kayu & Frame Foto Custom | `18k – 25k / pcs` | `ganci-kayu-frame.png`, `ganci-kayu-charm.png` |
+| `03 · Family & Bestfriend` | Pin Enamel Resin Custom | `15k – 25k / pcs` | `family-pin.jpg`, `ganci-pouch.png` |
+| `04 · Institutions` | Vandel / Plakat & Medali Instansi | `start from 85k / pcs` | `plakat-wisuda.png`, `medali-craft.png` |
+| `04 · Institutions` | Sign System, Papan Ruang & Papan Nama | `55k – 150k / pcs` | `inst-signage.jpg` |
+| `05 · Gift & Wedding` | Kotak Hantaran Kayu & Frame Mahar | `95k – 250k / pcs` | `wedding-hantaran.jpg`, `frame-foto.png` |
+| `05 · Gift & Wedding` | Souvenir Pernikahan Custom | `8k – 15k / pcs` (min. 20) | `ganci-pouch.png`, `ganci-kayu-charm.png` |
 
-> Foto proses kerja (`hero-workshop.png`, `plakat-wisuda.png`, `workspace-design.png`, `laser-wood.png`) digunakan sebagai visual *Hero* & *Behind the Scenes / Workshop* di Landing Page (`ADM-06`). Saat dikonversi untuk seed web, semua foto akan dikompresi ke format **WebP**.
+> Foto proses kerja (`hero-workshop.png`, `plakat-wisuda.png`, `workspace-design.png`, `laser-wood.png`) digunakan sebagai visual *Hero*, kartu ke-6 *Lain-Lain (Custom Bebas)*, & *Behind the Scenes / Workshop* di Landing Page (`ADM-06`). Saat dikonversi oleh `scripts/prepare-seed.mjs`, semua foto dikompresi ke format **WebP**.

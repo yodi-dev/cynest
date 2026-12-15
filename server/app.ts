@@ -5,8 +5,10 @@ import { ValidationError } from './lib/validate'
 import { adminMediaRoutes } from './routes/admin/media'
 import { authRoutes } from './routes/admin/auth'
 import { categoryRoutes } from './routes/admin/categories'
+import { orderRoutes } from './routes/admin/orders'
 import { productRoutes } from './routes/admin/products'
 import { settingsRoutes } from './routes/admin/settings'
+import { transactionRoutes } from './routes/admin/transactions'
 import { mediaRoutes } from './routes/media'
 import { publicRoutes } from './routes/public'
 
@@ -17,6 +19,8 @@ app.route('/admin', authRoutes)
 app.route('/admin/settings', settingsRoutes)
 app.route('/admin/categories', categoryRoutes)
 app.route('/admin/products', productRoutes)
+app.route('/admin/orders', orderRoutes)
+app.route('/admin/transactions', transactionRoutes)
 app.route('/admin/media', adminMediaRoutes)
 app.route('/public', publicRoutes)
 app.route('/media', mediaRoutes)

@@ -24,12 +24,27 @@ const featured = computed(() => products.value.filter((p) => p.is_featured).slic
 const big = computed(() => featured.value[0])
 const small = computed(() => featured.value.slice(1, 3))
 
-const marquee = ['Same spirit, different forms', 'A little space, a lot of ideas', 'Custom craft studio', 'Wanayasa, Banjarnegara']
+const heroTitleLines = computed(() => {
+  const raw = settings.value.hero_headline || 'Creative ideas. Tangible creations.'
+  const idx = raw.indexOf('.')
+  if (idx > 0 && idx < raw.length - 1) return [raw.slice(0, idx + 1).trim(), raw.slice(idx + 1).trim()]
+  return [raw]
+})
+const marqueeItems = computed(() => {
+  const raw = settings.value.marquee_text
+  const parts = raw ? raw.split('•').map((s) => s.trim()).filter(Boolean) : []
+  return parts.length ? parts : ['Same spirit, different forms', 'A little space, a lot of ideas', 'Custom craft studio', 'Wanayasa, Banjarnegara']
+})
+const workshopFigs = computed(() => [
+  [mediaUrl(settings.value.workshop_photos.fig1) || '/img/plakat-wisuda.webp', 'Fig. 01 — Plakat kayu & meja produksi'],
+  [mediaUrl(settings.value.workshop_photos.fig2) || '/img/workspace-design.webp', 'Fig. 02 — Desain karakter & layouting'],
+  [mediaUrl(settings.value.workshop_photos.fig3) || '/img/laser-wood.webp', 'Fig. 03 — Laser engraving logo Cynest'],
+])
 
 const pillars = [
-  { no: '01', tag: 'Ruang Kreatif', title: 'Eksplorasi Ide & Material', body: 'Terbuka untuk ide baru di luar katalog — eksperimen akrilik bening, kayu MDF ukir laser, hingga mix-media.', chips: ['Akrilik 3mm', 'Kayu MDF', 'Mix media'], cls: 'bg-card text-ink border-2 border-ink' },
-  { no: '02', tag: 'Custom Produk', title: 'Satuan Hingga Partai Event', body: 'Fleksibel untuk kado personal mulai 1 pcs, merchandise komunitas, plakat wisuda, sampai medali acara.', chips: ['Min. 1 pcs', 'Event & wisuda', 'Grosir'], cls: 'bg-accent text-ink' },
-  { no: '03', tag: 'Desain & Ilustrasi', title: 'Sketsa ke Laser Presisi', body: 'Punya coretan kasar atau foto referensi? Kami bantu rapikan ilustrasi, layout plakat, dan cutting path siap cetak.', chips: ['Bantu layout', 'UV print', 'Die-cut'], cls: 'bg-primary text-white' },
+  { no: '01', tag: 'Ruang Kreatif', title: 'Eksplorasi Ide & Material', body: 'Terbuka untuk ide baru di luar katalog — eksperimen akrilik bening, kayu MDF ukir laser, hingga mix-media.', chips: ['Akrilik 3mm', 'Kayu MDF', 'Mix media'], cls: 'bg-card text-ink border-2 border-ink', dotWrap: 'bg-primary/10', dot: 'bg-primary' },
+  { no: '02', tag: 'Custom Produk', title: 'Satuan Hingga Partai Event', body: 'Fleksibel untuk kado personal mulai 1 pcs, merchandise komunitas, plakat wisuda, sampai medali acara.', chips: ['Min. 1 pcs', 'Event & wisuda', 'Grosir'], cls: 'bg-accent text-ink', dotWrap: 'bg-ink/10', dot: 'bg-ink' },
+  { no: '03', tag: 'Desain & Ilustrasi', title: 'Sketsa ke Laser Presisi', body: 'Punya coretan kasar atau foto referensi? Kami bantu rapikan ilustrasi, layout plakat, dan cutting path siap cetak.', chips: ['Bantu layout', 'UV print', 'Die-cut'], cls: 'bg-primary text-white', dotWrap: 'bg-white/15', dot: 'bg-highlight' },
 ]
 const steps = [
   ['Kirim Ide / Referensi', 'Pilih produk katalog atau kirim sketsa & brief lewat form custom.'],
@@ -46,26 +61,33 @@ const values = ['Creative', 'Industrial', 'Playful', 'Experimental', 'Approachab
     <section class="mx-auto grid max-w-[1200px] items-center gap-8 px-5 pb-12 pt-8 md:grid-cols-2 md:gap-10 md:px-8 md:pb-20 md:pt-16">
       <div>
         <span class="tag-label">[ 01 · Creative Production Studio ]</span>
-        <h1 class="mt-4 text-[2.6rem] font-extrabold leading-[1.02] md:mt-5 md:text-6xl">Creative ideas.<br />Tangible creations.</h1>
+        <h1 class="mt-4 text-[2.6rem] font-extrabold leading-[1.02] md:mt-5 md:text-6xl">
+          <template v-for="(line, idx) in heroTitleLines" :key="idx">
+            <br v-if="idx > 0" />{{ line }}
+          </template>
+        </h1>
         <p class="mt-4 max-w-md text-base leading-relaxed text-muted md:mt-5 md:text-lg">
-          Menjembatani gagasan menjadi karya nyata — gantungan kunci akrilik &amp; kayu, plakat wisuda, frame meja, hingga custom merchandise dengan ketelitian industrial dan jiwa studio seni.
+          {{ settings.hero_subheadline }}
         </p>
         <div class="mt-6 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:gap-3 md:mt-7">
-          <RouterLink to="/katalog" class="btn btn-primary w-full px-3 text-sm sm:w-auto sm:px-5 sm:text-[0.95rem]">Jelajahi Katalog →</RouterLink>
-          <RouterLink to="/custom" class="btn btn-outline w-full px-3 text-sm sm:w-auto sm:px-5 sm:text-[0.95rem]">Custom Order</RouterLink>
+          <RouterLink to="/katalog" class="btn btn-primary w-full !rounded-xl px-3 text-sm sm:w-auto sm:px-5 sm:text-[0.95rem]">Jelajahi Katalog →</RouterLink>
+          <RouterLink to="/custom" class="btn btn-outline w-full !rounded-xl px-3 text-sm sm:w-auto sm:px-5 sm:text-[0.95rem]">
+            <span class="sm:hidden">Custom Order</span>
+            <span class="hidden sm:inline">Diskusi Custom Order</span>
+          </RouterLink>
         </div>
       </div>
 
       <figure class="relative">
         <span class="eyebrow tab-shape inline-block bg-primary px-4 py-2 text-highlight">Live from workshop · CYN-01</span>
         <div class="rounded-b-[1.75rem] rounded-tr-[1.75rem] bg-primary p-3 md:p-4">
-          <img src="/img/hero-workshop.webp" alt="Mesin laser memotong gantungan kunci akrilik karakter" width="1200" height="800" fetchpriority="high" class="aspect-[4/3] w-full rounded-2xl object-cover" />
+          <img :src="mediaUrl(settings.workshop_photos.hero) || '/img/hero-workshop.webp'" alt="Mesin laser memotong gantungan kunci akrilik karakter" width="1200" height="800" fetchpriority="high" class="aspect-[4/3] w-full rounded-2xl object-cover" />
           <figcaption class="flex items-end justify-between gap-3 px-2 pb-1 pt-3.5 text-white md:pt-4">
             <div>
               <p class="font-display font-bold text-highlight">Laser Die-Cut Akrilik &amp; Kayu</p>
               <p class="hidden text-sm text-white/80 sm:block">Presisi hingga detail karakter terkecil — satuan maupun event.</p>
             </div>
-            <span class="eyebrow shrink-0 rounded-md bg-highlight px-2.5 py-1 text-ink">Open order</span>
+            <span class="eyebrow shrink-0 rounded-md bg-highlight px-2.5 py-1 text-ink">{{ settings.operational_status }}</span>
           </figcaption>
         </div>
       </figure>
@@ -73,8 +95,8 @@ const values = ['Creative', 'Industrial', 'Playful', 'Experimental', 'Approachab
 
     <!-- MARQUEE -->
     <div class="overflow-hidden bg-ink py-3 text-highlight" aria-hidden="true">
-      <div class="flex w-max gap-10 whitespace-nowrap font-mono text-xs font-bold uppercase tracking-[0.12em]" style="animation: marquee 30s linear infinite">
-        <template v-for="n in 2" :key="n"><span v-for="m in marquee" :key="m + n" class="flex gap-10">{{ m }} <span>•</span></span></template>
+      <div class="flex w-max gap-10 whitespace-nowrap font-mono text-xs font-bold uppercase tracking-[0.12em]" style="animation: marquee 36s linear infinite">
+        <template v-for="n in 6" :key="n"><span v-for="m in marqueeItems" :key="m + n" class="flex gap-10">{{ m }} <span>•</span></span></template>
       </div>
     </div>
 
@@ -85,7 +107,7 @@ const values = ['Creative', 'Industrial', 'Playful', 'Experimental', 'Approachab
           <p class="eyebrow text-primary">[ 02 · Katalog kurasi ]</p>
           <h2 class="mt-2 text-3xl font-bold md:text-4xl">Karya Pilihan Studio</h2>
         </div>
-        <RouterLink to="/katalog" class="btn btn-outline hidden md:inline-flex">Lihat Semua Katalog ({{ products.length }}) →</RouterLink>
+        <RouterLink to="/katalog" class="btn btn-outline hidden md:inline-flex">Lihat Semua Kategori ({{ (categories.length || 5) + 1 }}) →</RouterLink>
       </div>
 
       <div v-if="loading" class="mt-6 grid gap-4 md:mt-8 lg:grid-cols-[1.18fr_1fr]">
@@ -169,7 +191,7 @@ const values = ['Creative', 'Industrial', 'Playful', 'Experimental', 'Approachab
         </div>
       </div>
 
-      <RouterLink to="/katalog" class="btn btn-outline mt-4 w-full md:hidden">Lihat Semua Kategori ({{ categories.length || 4 }}) →</RouterLink>
+      <RouterLink to="/katalog" class="btn btn-outline mt-4 w-full md:hidden">Lihat Semua Kategori ({{ (categories.length || 5) + 1 }}) →</RouterLink>
       <p v-if="!loading && !products.length" class="mt-8 rounded-2xl bg-card p-6 text-center text-muted">Katalog sedang disiapkan. Hubungi kami lewat WhatsApp untuk info produk terbaru.</p>
     </section>
 
@@ -181,7 +203,12 @@ const values = ['Creative', 'Industrial', 'Playful', 'Experimental', 'Approachab
 
         <div class="mt-6 grid gap-3.5 md:mt-8 md:grid-cols-3 md:gap-4">
           <article v-for="p in pillars" :key="p.no" class="flex flex-col rounded-3xl p-5 md:p-6" :class="p.cls">
-            <p class="eyebrow opacity-75">{{ p.no }} / {{ p.tag }}</p>
+            <div class="flex items-center justify-between gap-3">
+              <p class="eyebrow opacity-75">{{ p.no }} / {{ p.tag }}</p>
+              <span class="grid size-7 shrink-0 place-items-center rounded-lg" :class="p.dotWrap" aria-hidden="true">
+                <span class="size-1.5 rounded-full" :class="p.dot"></span>
+              </span>
+            </div>
             <h3 class="mt-5 text-xl font-bold md:mt-8 md:text-2xl">{{ p.title }}</h3>
             <p class="mt-2 flex-1 text-sm leading-relaxed opacity-85 md:text-[0.95rem]">{{ p.body }}</p>
             <ul class="mt-4 flex flex-wrap gap-2 md:mt-5"><li v-for="c in p.chips" :key="c" class="eyebrow rounded-md bg-black/10 px-2 py-1">{{ c }}</li></ul>
@@ -212,22 +239,26 @@ const values = ['Creative', 'Industrial', 'Playful', 'Experimental', 'Approachab
     <section class="mx-auto max-w-[1200px] px-5 py-12 md:px-8 md:py-20">
       <p class="eyebrow text-primary">[ 04 · Inside the workshop ]</p>
       <h2 class="mt-2 text-3xl font-bold md:text-4xl">A Little Space, A Lot of Ideas.</h2>
-      <p class="mt-2 max-w-xl text-sm text-muted md:hidden">Dikerjakan langsung di workshop {{ settings.address }} — bisa ambil di tempat atau kirim ke seluruh Indonesia.</p>
+      <p class="mt-2 max-w-2xl text-sm text-muted md:text-base">Dikerjakan langsung di workshop {{ settings.address }} — bisa ambil di tempat atau kirim ke seluruh Indonesia.</p>
 
       <div class="mt-6 grid grid-cols-2 gap-3 md:mt-8 md:grid-cols-3 md:gap-4">
         <figure
-          v-for="(f, i) in [['plakat-wisuda','Fig. 01 — Plakat kayu & meja produksi'],['workspace-design','Fig. 02 — Desain karakter & layouting'],['laser-wood','Fig. 03 — Laser engraving logo Cynest']]"
+          v-for="(f, i) in workshopFigs"
           :key="f[0]"
           :class="i === 0 ? 'col-span-2 md:col-span-1' : ''"
         >
-          <img :src="`/img/${f[0]}.webp`" :alt="f[1]" loading="lazy" width="600" height="450" class="w-full rounded-2xl object-cover" :class="i === 0 ? 'aspect-[16/10] md:aspect-[4/3]' : 'aspect-[4/3]'" />
+          <img :src="f[0]" :alt="f[1]" loading="lazy" width="600" height="450" class="w-full rounded-2xl object-cover" :class="i === 0 ? 'aspect-[16/10] md:aspect-[4/3]' : 'aspect-[4/3]'" />
           <figcaption class="eyebrow mt-2 text-muted">{{ f[1] }}</figcaption>
         </figure>
       </div>
 
       <RouterLink to="/custom" class="btn btn-primary mt-6 w-full md:hidden">Mulai Pesan Custom →</RouterLink>
-      <ul class="mt-6 hidden flex-wrap gap-2 md:flex"><li v-for="v in values" :key="v" class="tag-label">{{ v }}</li></ul>
-      <p class="mt-8 hidden text-muted md:block">{{ categories.length }} kategori · {{ settings.address }}</p>
+      <div class="mt-7 hidden items-center justify-between gap-4 md:flex">
+        <ul class="flex flex-wrap gap-2">
+          <li v-for="v in values" :key="v" class="eyebrow rounded-full bg-ink/[0.06] px-3.5 py-1.5 text-primary">{{ v }}</li>
+        </ul>
+        <RouterLink to="/custom" class="btn btn-primary shrink-0">Mulai Pesan Custom →</RouterLink>
+      </div>
     </section>
   </div>
 </template>

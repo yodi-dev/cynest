@@ -27,15 +27,38 @@ async function submit() {
 </script>
 
 <template>
-  <main class="safe-top safe-bottom grid min-h-dvh place-items-center bg-primary px-5">
-    <form class="w-full max-w-sm rounded-3xl bg-surface p-8 shadow-2xl" @submit.prevent="submit">
-      <img src="/brand/cynest-logo-pine.svg" alt="Cynest" class="mx-auto h-20 w-auto" />
-      <h1 class="mt-5 text-center text-2xl font-bold">Cynest Admin</h1>
-      <p class="mt-1 text-center text-sm text-muted">Masuk untuk mengelola katalog, order & keuangan.</p>
-      <label for="pw" class="mt-6 block text-sm font-semibold">Password</label>
-      <input id="pw" v-model="password" type="password" autocomplete="current-password" required class="input mt-1" autofocus />
-      <p v-if="error" role="alert" class="mt-3 rounded-xl bg-red-50 p-3 text-sm text-danger">{{ error }}</p>
-      <button class="btn btn-primary mt-5 w-full !min-h-12" :disabled="busy || !password">{{ busy ? 'Memeriksa…' : 'Masuk' }}</button>
-    </form>
+  <main class="safe-top safe-bottom grid min-h-dvh place-items-center bg-surface px-4 py-8 sm:px-6">
+    <div class="grid w-full max-w-[820px] overflow-hidden rounded-3xl border border-ink/10 bg-card shadow-xl md:grid-cols-[0.95fr_1.05fr]">
+      <!-- Left Pine Panel (ADM-01) -->
+      <div class="flex flex-col justify-between bg-primary p-7 text-white md:p-10">
+        <div class="flex items-center gap-3">
+          <img src="/brand/cynest-logo-lime-white.svg" alt="Cynest" class="h-12 w-auto" />
+          <div>
+            <p class="font-display text-lg font-extrabold leading-tight">Cynest Studio</p>
+            <p class="eyebrow text-highlight">ADMIN</p>
+          </div>
+        </div>
+        <div class="mt-8 md:mt-12">
+          <h1 class="text-2xl font-extrabold leading-tight md:text-3xl">Kelola Studio dari Satu perangkat.</h1>
+          <p class="mt-3 text-sm leading-relaxed text-white/80">
+            Order keranjang, katalog bento, arus kas, dan konten web publik tersinkron otomatis.
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Login Form -->
+      <form class="flex flex-col justify-center p-7 md:p-10" @submit.prevent="submit">
+        <p class="eyebrow text-primary">Single-owner access</p>
+        <h2 class="mt-2 text-2xl font-extrabold text-ink">Masuk Owner Studio</h2>
+        <div class="mt-6">
+          <label for="pw" class="block text-xs font-semibold text-muted">Kata Sandi Studio</label>
+          <input id="pw" v-model="password" type="password" autocomplete="current-password" required class="input mt-1.5" placeholder="••••••••••••" autofocus />
+        </div>
+        <p v-if="error" role="alert" class="mt-3 rounded-xl bg-red-50 p-3 text-sm text-danger">{{ error }}</p>
+        <button class="btn btn-primary mt-5 w-full !min-h-12 !rounded-2xl" :disabled="busy || !password">
+          {{ busy ? 'Memeriksa…' : 'Masuk ke Dashboard →' }}
+        </button>
+      </form>
+    </div>
   </main>
 </template>

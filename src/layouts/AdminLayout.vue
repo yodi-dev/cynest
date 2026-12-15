@@ -9,11 +9,12 @@ const router = useRouter()
 const online = useOnline()
 const drawer = ref(false)
 const nav = [
-  { to: '/admin', label: 'Ringkasan', n: '01', exact: true },
-  { to: '/admin/katalog', label: 'Katalog', n: '02' },
-  { to: '/admin/order', label: 'Order', n: '03' },
-  { to: '/admin/keuangan', label: 'Keuangan', n: '04' },
-  { to: '/admin/pengaturan', label: 'Pengaturan', n: '05' },
+  { to: '/admin', label: 'Ringkasan', exact: true },
+  { to: '/admin/order', label: 'Order' },
+  { to: '/admin/katalog', label: 'Katalog' },
+  { to: '/admin/keuangan', label: 'Keuangan' },
+  { to: '/admin/konten', label: 'Konten Web' },
+  { to: '/admin/pengaturan', label: 'Pengaturan' },
 ]
 onMounted(startSyncEngine)
 async function out() {
@@ -29,9 +30,9 @@ async function out() {
         <img src="/brand/cynest-logo-lime-white.svg" alt="" class="h-14 w-auto" />
         <div><p class="font-display text-lg font-bold">CYNEST ADMIN</p><p class="text-sm text-highlight">iPad PWA Studio</p></div>
       </div>
-      <nav class="mt-8 flex flex-col gap-2" aria-label="Dashboard">
-        <RouterLink v-for="i in nav" :key="i.to" :to="i.to" :exact-active-class="i.exact ? 'nav-on' : ''" :active-class="i.exact ? '' : 'nav-on'" class="flex min-h-12 items-center gap-3 rounded-2xl px-4 text-lg font-semibold hover:bg-white/10" @click="drawer = false">
-          <span class="font-mono text-sm opacity-70">{{ i.n }}</span>{{ i.label }}
+      <nav class="mt-7 flex flex-col gap-1.5" aria-label="Dashboard">
+        <RouterLink v-for="i in nav" :key="i.to" :to="i.to" :exact-active-class="i.exact ? 'nav-on' : ''" :active-class="i.exact ? '' : 'nav-on'" class="flex min-h-11 items-center rounded-xl px-3.5 text-sm font-semibold text-white/90 transition-colors hover:bg-white/10" @click="drawer = false">
+          {{ i.label }}
         </RouterLink>
       </nav>
       <div class="mt-auto space-y-3">

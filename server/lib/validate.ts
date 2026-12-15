@@ -43,7 +43,7 @@ export function slugify(input: string): string {
   )
 }
 
-const MEDIA_KEY_RE = /^products\/[A-Za-z0-9_\-./]+\.(webp|jpe?g|png)$/
+const MEDIA_KEY_RE = /^(products|references)\/[A-Za-z0-9_\-./]+\.(webp|jpe?g|png)$/
 export function mediaKey(v: unknown): string {
   const s = String(v ?? '')
   if (!MEDIA_KEY_RE.test(s) || s.includes('..')) throw new ValidationError('images', 'Key gambar tidak valid')

@@ -85,7 +85,7 @@ const ig = () => `https://instagram.com/${settings.value.instagram}`
             :class="route.name === 'catalog' ? 'bg-primary text-highlight' : 'border border-ink/10 bg-card text-ink'"
             @click="menu = false"
           >
-            Katalog Kategori ({{ categories.length || 4 }})
+            Katalog Kategori ({{ (categories.length || 5) + 1 }})
           </RouterLink>
           <RouterLink
             to="/custom"
