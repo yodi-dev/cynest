@@ -1,51 +1,50 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { RouterLink, RouterView, useRouter } from 'vue-router'
-import { logout } from '@/composables/useAuth'
+import { computed, onMounted, ref } from 'vue'
+import { loadAdminCatalog } from '@/repositories/adminCatalogRepository'
+import { orderRepository } from '@/repositories/orderRepository'
+import { RouterLink, RouterView } from 'vue-router'
+import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import { useOnline } from '@/composables/useOnline'
-import { flushQueue, pendingCount, startSyncEngine, syncing } from '@/services/syncEngine'
+import { startSyncEngine } from '@/services/syncEngine'
 
-const router = useRouter()
 const online = useOnline()
 const drawer = ref(false)
-const nav = [
-  { to: '/admin', label: 'Ringkasan', exact: true },
-  { to: '/admin/order', label: 'Order' },
-  { to: '/admin/katalog', label: 'Katalog' },
-  { to: '/admin/keuangan', label: 'Keuangan' },
-  { to: '/admin/konten', label: 'Konten Web' },
-  { to: '/admin/pengaturan', label: 'Pengaturan' },
-]
-onMounted(startSyncEngine)
-async function out() {
-  await logout()
-  router.replace('/admin/login')
-}
+const orderBadge = ref(0)
+const catalogBadge = ref(0)
+const nav = computed(() => [
+  { to: '/admin', label: 'Ringkasan', exact: true, badge: 0 },
+  { to: '/admin/order', label: 'Order', badge: orderBadge.value },
+  { to: '/admin/katalog', label: 'Katalog', badge: catalogBadge.value },
+  { to: '/admin/keuangan', label: 'Keuangan', badge: 0 },
+  { to: '/admin/konten', label: 'Konten Web', badge: 0 },
+  { to: '/admin/pengaturan', label: 'Pengaturan', badge: 0 },
+])
+onMounted(async () => {
+  startSyncEngine()
+  try {
+    const [orders, cat] = await Promise.all([orderRepository.list({ sort: 'newest' }).catch(() => []), loadAdminCatalog()])
+    orderBadge.value = orders.filter((o) => o.production_status !== 'selesai' && o.production_status !== 'batal').length
+    catalogBadge.value = cat.products.filter((p) => p.is_active).length
+  } catch {
+    /* badge opsional */
+  }
+})
 </script>
 
 <template>
   <div class="flex min-h-dvh bg-surface">
-    <aside class="safe-top safe-bottom fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col bg-primary p-5 text-white transition-transform lg:static lg:translate-x-0" :class="{ 'translate-x-0': drawer }">
-      <div class="flex items-center gap-3">
-        <img src="/brand/cynest-logo-lime-white.svg" alt="" class="h-14 w-auto" />
-        <div><p class="font-display text-lg font-bold">CYNEST ADMIN</p><p class="text-sm text-highlight">iPad PWA Studio</p></div>
+    <ConfirmDialog />
+    <aside class="safe-top safe-bottom fixed inset-y-0 left-0 z-40 flex w-[220px] -translate-x-full flex-col bg-primary px-4 pb-5 pt-6 text-white transition-transform lg:static lg:translate-x-0" :class="{ 'translate-x-0': drawer }">
+      <div class="flex items-center gap-2.5">
+        <img src="/brand/cynest-logo-lime-white.svg" alt="" class="h-11 w-auto" />
+        <div><p class="font-display text-base font-bold leading-tight">CYNEST</p><p class="text-xs text-white/70">Studio Admin</p></div>
       </div>
-      <nav class="mt-7 flex flex-col gap-1.5" aria-label="Dashboard">
-        <RouterLink v-for="i in nav" :key="i.to" :to="i.to" :exact-active-class="i.exact ? 'nav-on' : ''" :active-class="i.exact ? '' : 'nav-on'" class="flex min-h-11 items-center rounded-xl px-3.5 text-sm font-semibold text-white/90 transition-colors hover:bg-white/10" @click="drawer = false">
+      <nav class="mt-6 flex flex-col gap-1.5" aria-label="Dashboard">
+        <RouterLink v-for="i in nav" :key="i.to" :to="i.to" :exact-active-class="i.exact ? 'nav-on' : ''" :active-class="i.exact ? '' : 'nav-on'" class="flex min-h-11 items-center justify-between rounded-xl px-3.5 text-sm font-semibold text-white/90 transition-colors hover:bg-white/10" @click="drawer = false">
           {{ i.label }}
+          <span v-if="i.badge" class="badge-n rounded-full bg-primary-deep px-2 py-0.5 text-[11px] font-bold text-highlight">{{ i.badge }}</span>
         </RouterLink>
       </nav>
-      <div class="mt-auto space-y-3">
-        <div class="rounded-2xl bg-primary-deep p-4 text-sm">
-          <p class="font-bold uppercase tracking-wide" :class="online ? 'text-accent' : 'text-amber-300'">● {{ online ? 'Online · D1 tersinkron' : 'Offline · mode cache' }}</p>
-          <p class="mt-1 text-white/75">
-            <template v-if="syncing">Menyinkronkan perubahan…</template>
-            <template v-else-if="pendingCount">{{ pendingCount }} perubahan menunggu sinkron <button v-if="online" class="underline" @click="flushQueue()">Sinkronkan</button></template>
-            <template v-else>Semua perubahan tersimpan</template>
-          </p>
-        </div>
-        <button class="btn w-full border-white/25 bg-transparent text-white" @click="out">Keluar</button>
-      </div>
     </aside>
     <div v-if="drawer" class="fixed inset-0 z-30 bg-black/50 lg:hidden" @click="drawer = false"></div>
 
@@ -56,7 +55,7 @@ async function out() {
         <span v-if="!online" class="ml-auto rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">Offline</span>
       </header>
       <div v-if="!online" role="status" class="hidden bg-amber-100 px-6 py-2 text-sm font-semibold text-amber-900 lg:block">Offline — data dari cache. Perubahan produk disimpan lokal dan dikirim saat online.</div>
-      <main class="safe-x safe-bottom mx-auto max-w-[1280px] p-5 md:p-8"><RouterView /></main>
+      <main class="safe-x safe-bottom mx-auto max-w-[1280px] p-5 md:px-7 md:py-6"><RouterView /></main>
     </div>
   </div>
 </template>
@@ -64,4 +63,5 @@ async function out() {
 <style scoped>
 .nav-on { background: var(--brand-highlight); color: var(--ink); }
 .nav-on:hover { background: var(--brand-highlight); }
+.nav-on .badge-n { background: var(--brand-primary-deep); color: var(--brand-highlight); }
 </style>

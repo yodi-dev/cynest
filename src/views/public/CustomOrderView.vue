@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NumberInput from '@/components/ui/NumberInput.vue'
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useHead } from '@unhead/vue'
@@ -169,7 +170,7 @@ async function submitBrief() {
           <div class="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-2.5 sm:grid-cols-2 sm:gap-3">
             <div>
               <label for="cust-qty" class="block text-xs font-semibold text-muted">Estimasi Qty</label>
-              <input id="cust-qty" v-model.number="quantity" type="number" min="1" class="input mt-1 !px-3 sm:!px-3.5" />
+              <NumberInput id="cust-qty" v-model="quantity" min="1" class="input mt-1 !px-3 sm:!px-3.5" />
             </div>
             <div>
               <label for="cust-dl" class="block text-xs font-semibold text-muted">Deadline Acara</label>
@@ -196,10 +197,17 @@ async function submitBrief() {
             </label>
           </div>
 
+          <p v-if="settings.operational_status === 'TUTUP'" role="alert" class="rounded-xl bg-red-100 p-3 text-xs font-semibold text-red-800">
+            Studio sedang tutup sementara — pengiriman brief baru dinonaktifkan.
+          </p>
+          <p v-else-if="settings.operational_status === 'FULL SLOT'" role="status" class="rounded-xl bg-amber-100 p-3 text-xs font-semibold text-amber-900">
+            Slot produksi sedang penuh — estimasi pengerjaan menyesuaikan antrean berikutnya.
+          </p>
+
           <p v-if="err" role="alert" class="text-sm font-semibold text-danger">{{ err }}</p>
 
-          <button type="submit" :disabled="submitting || uploading" class="btn btn-primary w-full !min-h-12">
-            {{ submitting ? 'Menyimpan Brief…' : 'Kirim Brief & Diskusi via WA →' }}
+          <button type="submit" :disabled="submitting || uploading || settings.operational_status === 'TUTUP'" class="btn btn-primary w-full !min-h-12">
+            {{ settings.operational_status === 'TUTUP' ? 'Studio Sedang Tutup' : submitting ? 'Menyimpan Brief…' : 'Kirim Brief & Diskusi via WA →' }}
           </button>
           <p class="text-center text-xs text-muted">Brief tersimpan otomatis ke antrean studio lalu langsung terhubung ke WhatsApp.</p>
         </div>

@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import NumberInput from '@/components/ui/NumberInput.vue'
+import { onMounted, ref, watch } from 'vue'
+import { usePaymentMethods } from '@/composables/usePaymentMethods'
 import type { FinanceSummary, Transaction } from '@shared/types'
 import { formatRupiah as formatRp } from '@/lib/format'
 import { transactionRepository } from '@/repositories/transactionRepository'
@@ -24,7 +26,9 @@ const txDlg = ref<HTMLDialogElement>()
 const txType = ref<'income' | 'expense'>('expense')
 const txAmount = ref<number | ''>('')
 const txCategory = ref('Belanja Bahan')
-const txMethod = ref('Transfer BCA')
+const txMethod = ref('')
+const { active: activeMethods } = usePaymentMethods()
+watch(activeMethods, (list) => { if (!list.some((m) => m.name === txMethod.value)) txMethod.value = list[0]?.name ?? '' }, { immediate: true })
 const txDate = ref(new Date().toISOString().slice(0, 10))
 const txDesc = ref('')
 const txErr = ref('')
@@ -184,7 +188,7 @@ async function removeTx(id: string) {
         </div>
         <div>
           <label for="tx-amt" class="block text-xs font-semibold text-muted">Nominal (Rp) *</label>
-          <input id="tx-amt" v-model.number="txAmount" type="number" min="1" required class="input mt-1 font-bold tabular" placeholder="150000" />
+          <NumberInput id="tx-amt" v-model="txAmount" min="1" required class="input mt-1 font-bold tabular" placeholder="150000" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -194,9 +198,7 @@ async function removeTx(id: string) {
           <div>
             <label for="tx-method" class="block text-xs font-semibold text-muted">Metode</label>
             <select id="tx-method" v-model="txMethod" class="input mt-1">
-              <option>Transfer BCA</option>
-              <option>QRIS</option>
-              <option>Cash</option>
+              <option v-for="m in activeMethods" :key="m.id">{{ m.name }}</option>
             </select>
           </div>
         </div>

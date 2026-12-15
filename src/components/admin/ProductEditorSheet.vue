@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { confirmDialog } from '@/composables/useConfirm'
+import NumberInput from '@/components/ui/NumberInput.vue'
 import { computed, onMounted, ref } from 'vue'
 import { api, ApiError, mediaUrl } from '@/lib/api'
 import { compressImage } from '@/services/imageCompressor'
@@ -92,7 +94,7 @@ async function submit() {
 }
 
 async function del() {
-  if (!p || !confirm(`Hapus "${p.name}" dari katalog? Gunakan Arsip bila hanya ingin menyembunyikan.`)) return
+  if (!p || !(await confirmDialog({ title: `Hapus "${p.name}"?`, message: 'Karya akan dihapus dari katalog. Gunakan Arsip bila hanya ingin menyembunyikannya.', confirmText: 'Hapus', danger: true }))) return
   busy.value = true
   try {
     await removeProduct(p.id)
@@ -143,16 +145,16 @@ async function del() {
         <label class="block"><span class="text-sm font-semibold">Ringkasan</span><input v-model="form.summary" class="input mt-1" maxlength="200" /></label>
         <label class="block"><span class="text-sm font-semibold">Deskripsi</span><textarea v-model="form.description" class="input mt-1" rows="3" maxlength="2000"></textarea></label>
         <div class="grid grid-cols-2 gap-3">
-          <label class="block"><span class="text-sm font-semibold">Harga mulai (Rp)</span><input v-model.number="form.price_min" type="number" min="0" inputmode="numeric" class="input mt-1" /></label>
-          <label class="block"><span class="text-sm font-semibold">Harga maks (opsional)</span><input v-model.number="form.price_max" type="number" min="0" inputmode="numeric" class="input mt-1" /></label>
+          <label class="block"><span class="text-sm font-semibold">Harga mulai (Rp)</span><NumberInput v-model="form.price_min" min="0" class="input mt-1" /></label>
+          <label class="block"><span class="text-sm font-semibold">Harga maks (opsional)</span><NumberInput v-model="form.price_max" min="0" class="input mt-1" /></label>
           <label class="block"><span class="text-sm font-semibold">Satuan</span><input v-model="form.price_unit" class="input mt-1" maxlength="20" /></label>
           <label class="block"><span class="text-sm font-semibold">Badge (mis. BEST SELLER)</span><input v-model="form.badge" class="input mt-1" maxlength="40" /></label>
-          <label class="block"><span class="text-sm font-semibold">Min. order (pcs)</span><input v-model.number="form.min_order_qty" type="number" min="1" class="input mt-1" /></label>
-          <label class="block"><span class="text-sm font-semibold">Estimasi (hari kerja)</span><input v-model.number="form.lead_time_days" type="number" min="0" class="input mt-1" /></label>
+          <label class="block"><span class="text-sm font-semibold">Min. order (pcs)</span><NumberInput v-model="form.min_order_qty" min="1" class="input mt-1" /></label>
+          <label class="block"><span class="text-sm font-semibold">Estimasi (hari kerja)</span><NumberInput v-model="form.lead_time_days" min="0" class="input mt-1" /></label>
         </div>
         <label class="block"><span class="text-sm font-semibold">Material / spesifikasi singkat</span><input v-model="form.material" class="input mt-1" maxlength="120" placeholder="Akrilik 3mm · UV Print 2 sisi" /></label>
         <label class="block"><span class="text-sm font-semibold">Poin spesifikasi (satu per baris)</span><textarea v-model="form.specsText" class="input mt-1" rows="3"></textarea></label>
-        <label class="block"><span class="text-sm font-semibold">Urutan tampil</span><input v-model.number="form.sort_order" type="number" min="0" class="input mt-1" /></label>
+        <label class="block"><span class="text-sm font-semibold">Urutan tampil</span><NumberInput v-model="form.sort_order" min="0" class="input mt-1" /></label>
         <div class="flex flex-wrap gap-6">
           <label class="flex min-h-11 items-center gap-2 font-semibold"><input v-model="form.is_active" type="checkbox" class="size-5" /> Tayang di katalog</label>
           <label class="flex min-h-11 items-center gap-2 font-semibold"><input v-model="form.is_featured" type="checkbox" class="size-5" /> Produk unggulan (landing)</label>

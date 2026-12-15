@@ -34,6 +34,11 @@ export function useCatalog() {
   if (!started) {
     started = true
     void load()
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') void load()
+      })
+    }
   }
   return {
     loading,

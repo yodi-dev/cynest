@@ -16,7 +16,8 @@ transactionRoutes.get('/', async (c) => {
   const type = c.req.query('type')
   const q = c.req.query('q')?.trim().toLowerCase()
 
-  const where = ['deleted_at IS NULL', 'substr(transaction_date, 1, 7) = ?']
+  const activeOrderFilter = "(order_id IS NULL OR order_id NOT IN (SELECT id FROM orders WHERE deleted_at IS NOT NULL OR production_status = 'batal'))"
+  const where = ['deleted_at IS NULL', 'substr(transaction_date, 1, 7) = ?', activeOrderFilter]
   const params: unknown[] = [month]
   if (type === 'income' || type === 'expense') {
     where.push('type = ?')
@@ -37,7 +38,7 @@ transactionRoutes.get('/', async (c) => {
         COALESCE(SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END), 0) AS total_income,
         COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) AS total_expense,
         COUNT(CASE WHEN type = 'income' THEN 1 END) AS income_count
-      FROM transactions WHERE deleted_at IS NULL AND substr(transaction_date, 1, 7) = ?`,
+      FROM transactions WHERE deleted_at IS NULL AND substr(transaction_date, 1, 7) = ? AND ${activeOrderFilter}`,
     )
       .bind(month)
       .first<{ total_income: number; total_expense: number; income_count: number }>(),
@@ -107,7 +108,7 @@ transactionRoutes.get('/export', async (c) => {
   const month = c.req.query('month') || new Date().toISOString().slice(0, 7)
   const format = c.req.query('format') === 'json' ? 'json' : 'csv'
   const { results } = await c.env.DB.prepare(
-    'SELECT * FROM transactions WHERE deleted_at IS NULL AND substr(transaction_date, 1, 7) = ? ORDER BY transaction_date DESC, created_at DESC',
+    "SELECT * FROM transactions WHERE deleted_at IS NULL AND substr(transaction_date, 1, 7) = ? AND (order_id IS NULL OR order_id NOT IN (SELECT id FROM orders WHERE deleted_at IS NOT NULL OR production_status = 'batal')) ORDER BY transaction_date DESC, created_at DESC",
   )
     .bind(month)
     .all()

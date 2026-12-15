@@ -22,7 +22,7 @@ publicRoutes.get('/bootstrap', async (c) => {
       .prepare('SELECT * FROM products WHERE deleted_at IS NULL AND is_active = 1 ORDER BY sort_order, name')
       .all(),
   ])
-  c.header('Cache-Control', 'public, max-age=30, stale-while-revalidate=300')
+  c.header('Cache-Control', 'no-store')
   return c.json({
     settings,
     categories: cats.results.map((r) => toCategory(r as Record<string, unknown>)),
@@ -86,6 +86,10 @@ publicRoutes.post('/orders', async (c) => {
   }
 
   const db = c.env.DB
+  const settings = await loadSettings(db)
+  if (settings.operational_status === 'TUTUP') {
+    return c.json({ error: { code: 'studio_closed', message: 'Studio sedang tutup sementara dan belum menerima pesanan baru.' } }, 403)
+  }
   const now = nowIso()
   const orderId = crypto.randomUUID()
   const orderCode = await generateOrderCode(db)

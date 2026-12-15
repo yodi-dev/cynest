@@ -236,6 +236,13 @@ function toCustom() {
             <input id="cart-notes" v-model="notes" type="text" class="input mt-1 !min-h-10 !bg-card !text-sm" placeholder="Misal: Pisah per kelas / kirim J&T Cargo" />
           </div>
 
+          <p v-if="settings.operational_status === 'TUTUP'" role="alert" class="mt-2.5 rounded-xl bg-red-100 p-2.5 text-xs font-semibold text-red-800">
+            Studio sedang tutup sementara — pengiriman pesanan baru dinonaktifkan.
+          </p>
+          <p v-else-if="settings.operational_status === 'FULL SLOT'" role="status" class="mt-2.5 rounded-xl bg-amber-100 p-2.5 text-xs font-semibold text-amber-900">
+            Slot produksi sedang penuh — estimasi pengerjaan menyesuaikan antrean berikutnya.
+          </p>
+
           <p v-if="err" role="alert" class="mt-2 text-xs font-semibold text-danger">{{ err }}</p>
 
           <div class="mt-3 flex items-baseline justify-between border-t border-ink/10 pt-3">
@@ -243,8 +250,8 @@ function toCustom() {
             <p class="font-display text-lg font-bold text-primary tabular">Est. {{ est }}</p>
           </div>
           <p class="mt-0.5 text-[11px] text-muted">*Harga final &amp; ongkir dikonfirmasi via WA setelah ACC desain.</p>
-          <button type="submit" :disabled="submitting || uploading" class="btn btn-primary mt-3 w-full !min-h-12">
-            {{ submitting ? 'Menyimpan Pesanan…' : 'Kirim Pesanan & Lanjut WA →' }}
+          <button type="submit" :disabled="submitting || uploading || settings.operational_status === 'TUTUP'" class="btn btn-primary mt-3 w-full !min-h-12">
+            {{ settings.operational_status === 'TUTUP' ? 'Studio Sedang Tutup' : submitting ? 'Menyimpan Pesanan…' : 'Kirim Pesanan & Lanjut WA →' }}
           </button>
         </form>
       </template>

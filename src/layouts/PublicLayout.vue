@@ -5,6 +5,7 @@ import { useCatalog } from '@/composables/useCatalog'
 import { useCart } from '@/composables/useCart'
 import { useOnline } from '@/composables/useOnline'
 import CartDrawer from '@/components/public/cart/CartDrawer.vue'
+import StatusNoticeModal from '@/components/public/StatusNoticeModal.vue'
 
 const route = useRoute()
 const { settings, categories } = useCatalog()
@@ -148,5 +149,6 @@ const ig = () => `https://instagram.com/${settings.value.instagram}`
       </div>
     </footer>
     <CartDrawer />
+    <StatusNoticeModal />
   </div>
 </template>

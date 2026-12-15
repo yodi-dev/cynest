@@ -111,7 +111,7 @@ const select = (slug: string) => slug !== route.params.slug && router.replace(`/
         <div class="flex flex-1 flex-col px-1 pb-1 pt-4">
           <div class="flex items-center justify-between gap-2">
             <p class="eyebrow text-primary">{{ String(n + 1).padStart(2, '0') }} / {{ c.badge || 'Koleksi' }} · {{ items.length }} karya</p>
-            <span class="tag-label shrink-0">Start from {{ formatShort(Math.min(...items.map((p) => p.price_min))) }}</span>
+            <span class="tag-label shrink-0 !rounded-lg !px-3 !py-1.5 !text-xs sm:!text-sm">Start from {{ formatShort(Math.min(...items.map((p) => p.price_min))) }}</span>
           </div>
           <h2 class="mt-2 text-2xl font-bold">{{ c.name }}</h2>
           <p class="mb-4 mt-1 text-sm text-muted">{{ c.description }}</p>

@@ -149,7 +149,7 @@ const values = ['Creative', 'Industrial', 'Playful', 'Experimental', 'Approachab
                 <p class="eyebrow hidden text-primary lg:block">02 / {{ small[0].material.split('·')[0] }}</p>
                 <h3 class="text-sm font-bold leading-snug lg:mt-1 lg:text-xl">{{ small[0].name }}</h3>
                 <p class="mt-1 hidden line-clamp-2 text-sm text-muted lg:block">{{ small[0].summary }}</p>
-                <p class="mt-1.5 text-xs font-bold text-primary tabular lg:mt-2.5 lg:text-base">start from {{ formatShort(small[0].price_min) }} / pcs</p>
+                <p class="mt-1.5 text-sm font-extrabold text-primary tabular lg:mt-2.5 lg:text-lg">start from {{ formatShort(small[0].price_min) }} / pcs</p>
               </div>
             </RouterLink>
 
@@ -161,7 +161,7 @@ const values = ['Creative', 'Industrial', 'Playful', 'Experimental', 'Approachab
               <img :src="mediaUrl(small[1].images[0])" :alt="small[1].name" loading="lazy" class="aspect-square w-full rounded-xl object-cover" />
               <div class="pt-2.5">
                 <h3 class="text-sm font-bold leading-snug">{{ small[1].name }}</h3>
-                <p class="mt-1.5 text-xs font-bold text-primary tabular">start from {{ formatShort(small[1].price_min) }} / pcs</p>
+                <p class="mt-1.5 text-sm font-extrabold text-primary tabular lg:text-base">start from {{ formatShort(small[1].price_min) }} / pcs</p>
               </div>
             </RouterLink>
           </div>
@@ -175,7 +175,7 @@ const values = ['Creative', 'Industrial', 'Playful', 'Experimental', 'Approachab
               <img :src="mediaUrl(small[1].images[0])" :alt="small[1].name" loading="lazy" class="aspect-[16/10] w-full rounded-2xl object-cover" />
               <div class="pt-3">
                 <h3 class="text-base font-bold leading-snug">{{ small[1].name }}</h3>
-                <p class="mt-1 font-bold text-primary tabular">start from {{ formatShort(small[1].price_min) }} / pcs</p>
+                <p class="mt-1 text-base font-extrabold text-primary tabular">start from {{ formatShort(small[1].price_min) }} / pcs</p>
               </div>
             </RouterLink>
 

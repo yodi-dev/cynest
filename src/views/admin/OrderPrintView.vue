@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import NumberInput from '@/components/ui/NumberInput.vue'
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
+import { usePaymentMethods } from '@/composables/usePaymentMethods'
 import type { OrderDetail } from '@shared/types'
 import { useCatalog } from '@/composables/useCatalog'
 import { orderRepository } from '@/repositories/orderRepository'
@@ -11,6 +13,7 @@ import Skeleton from '@/components/ui/Skeleton.vue'
 
 const route = useRoute()
 const { settings } = useCatalog()
+const { methods: paymentMethods } = usePaymentMethods()
 const order = ref<OrderDetail | null>(null)
 const loading = ref(true)
 const err = ref('')
@@ -109,7 +112,7 @@ function printDoc() {
           <div class="grid gap-3 sm:grid-cols-3">
             <label class="block text-xs font-semibold text-muted">No. Invoice<input v-model="invoiceNo" class="input mt-1 !min-h-9 !text-xs font-bold" /></label>
             <label class="block text-xs font-semibold text-muted">Tanggal Invoice<input v-model="invoiceDate" class="input mt-1 !min-h-9 !text-xs" /></label>
-            <label class="block text-xs font-semibold text-muted">Ongkir (Rp · 0 = Free)<input v-model.number="shippingCost" type="number" min="0" class="input mt-1 !min-h-9 !text-xs font-bold tabular" /></label>
+            <label class="block text-xs font-semibold text-muted">Ongkir (Rp · 0 = Free)<NumberInput v-model="shippingCost" min="0" class="input mt-1 !min-h-9 !text-xs font-bold tabular" /></label>
           </div>
           <div class="space-y-2">
             <div class="flex items-center justify-between">
@@ -118,8 +121,8 @@ function printDoc() {
             </div>
             <div v-for="(l, idx) in lines" :key="idx" class="grid grid-cols-[1fr_110px_70px_auto] gap-2">
               <input v-model="l.name" class="input !min-h-9 !text-xs" placeholder="Nama item" />
-              <input v-model.number="l.price" type="number" min="0" class="input !min-h-9 !text-xs tabular" placeholder="Harga" />
-              <input v-model.number="l.qty" type="number" min="1" class="input !min-h-9 !text-xs tabular" placeholder="Qty" />
+              <NumberInput v-model="l.price" min="0" class="input !min-h-9 !text-xs tabular" placeholder="Harga" />
+              <NumberInput v-model="l.qty" min="1" class="input !min-h-9 !text-xs tabular" placeholder="Qty" />
               <button type="button" class="btn btn-danger !min-h-9 !rounded-lg !px-2.5 !text-xs" :disabled="lines.length <= 1" @click="removeLine(idx)">✕</button>
             </div>
           </div>
@@ -140,6 +143,7 @@ function printDoc() {
         :lines="lines"
         :shipping-cost="shippingCost"
         :deposit-amount="order.paid_amount"
+        :payment-methods="paymentMethods"
         :settings="settings"
       />
 

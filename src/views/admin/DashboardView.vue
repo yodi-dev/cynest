@@ -51,6 +51,16 @@ const activeProducts = computed(() => products.value.filter((p) => p.is_active).
 const featuredCount = computed(() => products.value.filter((p) => p.is_featured).length)
 const recentOrders = computed(() => orders.value.slice(0, 4))
 
+const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
+const now = new Date()
+const monthName = MONTHS[now.getMonth()]
+const monthShort = monthName.slice(0, 3)
+const monthLabel = `${monthShort} ${now.getFullYear()}`
+const todayLabel = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' })
+const activeBreakdown = computed(() => {
+  const n = (s: string) => orders.value.filter((o) => o.production_status === s).length
+  return [`${n('baru')} baru`, `${n('desain_acc')} ACC`, `${n('produksi')} produksi`].join(' · ')
+})
 const incomeRatio = computed(() => {
   const max = Math.max(summary.value.total_income, summary.value.total_expense, 1)
   return `${Math.round((summary.value.total_income / max) * 100)}%`
@@ -69,7 +79,7 @@ function statusBadge(o: Order) {
 }
 function statusText(o: Order) {
   const m: Record<string, string> = { baru: 'Baru', desain_acc: 'ACC', produksi: 'Produksi', selesai: 'Selesai', batal: 'Batal' }
-  const pay = o.payment_status === 'paid' ? ' · Lunas' : o.payment_status === 'dp' ? ' · DP' : ''
+  const pay = o.payment_status === 'paid' ? ' · Lunas' : o.payment_status === 'dp' ? ' · DP' : ' · Belum Bayar'
   return `${m[o.production_status] ?? o.production_status}${pay}`
 }
 </script>
@@ -78,15 +88,15 @@ function statusText(o: Order) {
   <div class="space-y-5">
     <header class="flex flex-wrap items-center justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-extrabold md:text-3xl">Ringkasan Studio</h1>
-        <p class="mt-0.5 text-sm text-muted">{{ settings.address }}</p>
+        <h1 class="text-2xl font-extrabold md:text-[26px]">Ringkasan Studio</h1>
+        <p class="mt-0.5 text-[13px] text-muted">{{ todayLabel }} · {{ settings.address }}</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <RouterLink to="/admin/konten" class="eyebrow rounded-full bg-emerald-100 px-3.5 py-2 text-emerald-800">
           Status: {{ settings.operational_status }}
         </RouterLink>
-        <RouterLink to="/admin/keuangan" class="btn btn-outline !min-h-10 !rounded-xl !text-xs">+ Catat Transaksi</RouterLink>
-        <RouterLink to="/admin/katalog" class="btn btn-primary !min-h-10 !rounded-xl !text-xs">+ Tambah Karya</RouterLink>
+        <RouterLink to="/admin/keuangan" class="btn btn-outline !min-h-10 !rounded-[10px] !border !border-ink/10 !text-xs !font-semibold">+ Catat Transaksi</RouterLink>
+        <RouterLink to="/admin/katalog" class="btn btn-primary !min-h-10 !rounded-[10px] !text-xs">+ Tambah Karya</RouterLink>
       </div>
     </header>
 
@@ -96,39 +106,39 @@ function statusText(o: Order) {
       <Skeleton v-for="n in 4" :key="n" class="h-28" />
     </div>
     <div v-else class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <RouterLink to="/admin/order" class="rounded-2xl border border-ink/10 bg-card p-5 transition-colors hover:border-primary/40">
-        <p class="text-xs font-semibold text-muted">Order Aktif</p>
-        <p class="mt-2 font-display text-2xl font-extrabold text-ink tabular">{{ activeOrders.length }} Order</p>
-        <p class="mt-1 text-xs font-bold text-primary">Total {{ orders.length }} tercatat</p>
+      <RouterLink to="/admin/order" class="rounded-[14px] border border-ink/[0.08] bg-card px-4 py-3.5 transition-colors hover:border-primary/40">
+        <p class="text-[13px] text-muted">Order Aktif</p>
+        <p class="mt-1.5 font-display text-2xl font-extrabold text-ink tabular">{{ activeOrders.length }} Order</p>
+        <p class="mt-1 text-xs font-bold text-primary">{{ activeBreakdown }}</p>
       </RouterLink>
-      <RouterLink to="/admin/order" class="rounded-2xl border border-ink/10 bg-card p-5 transition-colors hover:border-primary/40">
-        <p class="text-xs font-semibold text-muted">Tagihan Belum Lunas</p>
-        <p class="mt-2 font-display text-2xl font-extrabold text-amber-700 tabular">{{ formatRp(unpaidTotal) }}</p>
+      <RouterLink to="/admin/order" class="rounded-[14px] border border-ink/[0.08] bg-card px-4 py-3.5 transition-colors hover:border-primary/40">
+        <p class="text-[13px] text-muted">Tagihan Belum Lunas</p>
+        <p class="mt-1.5 font-display text-2xl font-extrabold text-amber-700 tabular">{{ formatRp(unpaidTotal) }}</p>
         <p class="mt-1 text-xs text-muted">{{ unpaidCount }} order belum lunas / DP</p>
       </RouterLink>
-      <RouterLink to="/admin/keuangan" class="rounded-2xl border border-ink/10 bg-card p-5 transition-colors hover:border-primary/40">
-        <p class="text-xs font-semibold text-muted">Omzet Bulan Ini</p>
-        <p class="mt-2 font-display text-2xl font-extrabold text-primary tabular">{{ formatRp(summary.total_income) }}</p>
-        <p class="mt-1 text-xs text-muted">{{ summary.income_count }} pembayaran masuk</p>
+      <RouterLink to="/admin/keuangan" class="rounded-[14px] border border-ink/[0.08] bg-card px-4 py-3.5 transition-colors hover:border-primary/40">
+        <p class="text-[13px] text-muted">Omzet {{ monthLabel }}</p>
+        <p class="mt-1.5 font-display text-2xl font-extrabold text-primary tabular">{{ formatRp(summary.total_income) }}</p>
+        <p class="mt-1 text-xs font-bold text-primary">{{ summary.income_count }} pembayaran masuk</p>
       </RouterLink>
-      <RouterLink to="/admin/keuangan" class="rounded-2xl bg-primary p-5 text-white">
-        <p class="text-xs font-semibold text-white/80">Laba Bersih Bulan Ini</p>
-        <p class="mt-2 font-display text-2xl font-extrabold tabular">{{ formatRp(summary.net_profit) }}</p>
+      <RouterLink to="/admin/keuangan" class="rounded-[14px] bg-primary px-4 py-3.5 text-white">
+        <p class="text-[13px] text-white/80">Laba Bersih {{ monthShort }}</p>
+        <p class="mt-1.5 font-display text-2xl font-extrabold tabular">{{ formatRp(summary.net_profit) }}</p>
         <p class="mt-1 text-xs font-bold text-highlight">Margin bersih {{ summary.margin_percent }}%</p>
       </RouterLink>
     </div>
 
     <div class="grid gap-5 lg:grid-cols-[1.25fr_0.95fr]">
       <!-- Order Perlu Tindakan -->
-      <section class="rounded-2xl border border-ink/10 bg-card p-5">
+      <section class="rounded-2xl border border-ink/[0.08] bg-card p-5">
         <div class="flex items-center justify-between">
           <h2 class="text-lg font-extrabold">Order Perlu Tindakan</h2>
           <RouterLink to="/admin/order" class="text-xs font-bold text-primary hover:underline">Lihat Semua →</RouterLink>
         </div>
         <p v-if="!recentOrders.length" class="mt-4 rounded-xl bg-surface p-5 text-center text-sm text-muted">Belum ada order masuk.</p>
-        <ul v-else class="mt-4 space-y-2.5">
+        <ul v-else class="mt-4 space-y-3">
           <li v-for="o in recentOrders" :key="o.id">
-            <RouterLink :to="`/admin/order/${o.id}`" class="flex items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3 transition-colors hover:bg-ink/5">
+            <RouterLink :to="`/admin/order/${o.id}`" class="flex items-center justify-between gap-3 rounded-xl bg-surface px-4 py-5 transition-colors hover:bg-ink/5">
               <div class="min-w-0">
                 <p class="truncate text-sm font-bold">{{ o.order_code }} · {{ o.customer_name }}</p>
                 <p class="truncate text-xs text-muted">{{ o.title }}</p>
@@ -141,9 +151,9 @@ function statusText(o: Order) {
 
       <!-- Arus Kas & Status Web Publik -->
       <div class="space-y-5">
-        <section class="rounded-2xl border border-ink/10 bg-card p-5">
+        <section class="rounded-2xl border border-ink/[0.08] bg-card p-5">
           <div class="flex items-center justify-between">
-            <h2 class="text-lg font-extrabold">Arus Kas Bulan Ini</h2>
+            <h2 class="text-lg font-extrabold">Arus Kas {{ monthName }}</h2>
             <RouterLink to="/admin/keuangan" class="text-xs font-bold text-primary hover:underline">Buka Buku Kas →</RouterLink>
           </div>
           <div class="mt-4 space-y-3">
@@ -160,7 +170,7 @@ function statusText(o: Order) {
           </div>
         </section>
 
-        <section class="rounded-2xl border border-ink/10 bg-card p-5">
+        <section class="rounded-2xl border border-ink/[0.08] bg-card p-5">
           <div class="flex items-center justify-between">
             <h2 class="text-lg font-extrabold">Status Web Publik</h2>
             <span class="eyebrow rounded-full bg-emerald-100 px-2.5 py-1 text-emerald-800">{{ settings.operational_status }}</span>

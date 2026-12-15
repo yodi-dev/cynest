@@ -30,12 +30,19 @@ export const orderRepository = {
     customer_whatsapp: string
     customer_address?: string
     shipping_cost?: number
-    title: string
+    title?: string
     order_type?: 'catalog' | 'custom'
     quantity?: number
     total_amount?: number | null
     deadline_date?: string | null
     notes?: string
+    items?: Array<{
+      product_id?: string | null
+      product_name: string
+      quantity: number
+      unit_price: number
+      notes?: string
+    }>
   }): Promise<Order> {
     return api.post<Order>('/api/admin/orders', body)
   },

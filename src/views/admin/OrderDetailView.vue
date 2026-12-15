@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import NumberInput from '@/components/ui/NumberInput.vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { usePaymentMethods } from '@/composables/usePaymentMethods'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { confirmDialog } from '@/composables/useConfirm'
 import type { OrderDetail, ProductionStatus } from '@shared/types'
 import { useCatalog } from '@/composables/useCatalog'
 import { formatEstimate, formatRupiah as formatRp } from '@/lib/format'
@@ -9,6 +12,7 @@ import EmptyState from '@/components/ui/EmptyState.vue'
 import Skeleton from '@/components/ui/Skeleton.vue'
 
 const route = useRoute()
+const router = useRouter()
 const { settings } = useCatalog()
 const order = ref<OrderDetail | null>(null)
 const loading = ref(true)
@@ -22,7 +26,9 @@ const savedShipMsg = ref('')
 const payDlg = ref<HTMLDialogElement>()
 const payAmount = ref<number>(0)
 const payCat = ref('DP Order')
-const payMethod = ref('Transfer BCA')
+const payMethod = ref('')
+const { active: activeMethods } = usePaymentMethods()
+watch(activeMethods, (list) => { if (!list.some((m) => m.name === payMethod.value)) payMethod.value = list[0]?.name ?? '' }, { immediate: true })
 const payDate = ref(new Date().toISOString().slice(0, 10))
 const payDesc = ref('')
 const payErr = ref('')
@@ -59,6 +65,43 @@ async function setStatus(st: ProductionStatus) {
   try {
     const updated = await orderRepository.update(order.value.id, { production_status: st })
     order.value = { ...order.value, ...updated }
+  } finally {
+    saving.value = false
+  }
+}
+
+async function archiveOrder() {
+  if (!order.value || saving.value) return
+  const restoring = order.value.production_status === 'batal'
+  if (
+    !restoring &&
+    !(await confirmDialog({
+      title: `Arsipkan order ${order.value.order_code}?`,
+      message: 'Order dipindah ke arsip (Batal) dan pembayarannya tidak dihitung di laporan Keuangan. Anda dapat mengaktifkannya kembali kapan saja.',
+      confirmText: 'Arsipkan',
+    }))
+  ) {
+    return
+  }
+  await setStatus(restoring ? 'baru' : 'batal')
+}
+
+async function deleteOrder() {
+  if (!order.value || saving.value) return
+  if (
+    !(await confirmDialog({
+      title: `Hapus order ${order.value.order_code}?`,
+      message: 'Order beserta catatan pembayarannya akan dihapus dan tidak masuk ke laporan Keuangan.',
+      confirmText: 'Hapus',
+      danger: true,
+    }))
+  ) {
+    return
+  }
+  saving.value = true
+  try {
+    await orderRepository.remove(order.value.id)
+    router.replace('/admin/order')
   } finally {
     saving.value = false
   }
@@ -160,8 +203,17 @@ const remaining = computed(() => {
           <RouterLink :to="`/admin/order/${order.id}/cetak?doc=invoice`" class="btn btn-outline !min-h-10 !rounded-xl !px-3.5 !text-xs">Cetak Invoice</RouterLink>
           <RouterLink :to="`/admin/order/${order.id}/cetak?doc=resi`" class="btn btn-outline !min-h-10 !rounded-xl !px-3.5 !text-xs">Cetak Resi</RouterLink>
           <a :href="waCustomerHref" target="_blank" rel="noopener noreferrer" class="btn btn-lime !min-h-10 !rounded-xl !text-xs">Chat WA Customer ↗</a>
+          <button type="button" :disabled="saving" class="btn btn-ghost !min-h-10 !rounded-xl !px-3.5 !text-xs" @click="archiveOrder">
+            {{ order.production_status === 'batal' ? 'Aktifkan Kembali' : 'Arsipkan' }}
+          </button>
+          <button type="button" :disabled="saving" class="btn btn-danger !min-h-10 !rounded-xl !px-3.5 !text-xs" @click="deleteOrder">Hapus</button>
         </div>
       </header>
+
+      <div v-if="order.production_status === 'batal'" role="status" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-amber-100 px-4 py-3 text-sm font-semibold text-amber-900">
+        <span>Order ini diarsipkan (Batal) dan tidak dihitung dalam laporan Keuangan.</span>
+        <button type="button" :disabled="saving" class="underline" @click="archiveOrder">Aktifkan kembali</button>
+      </div>
 
       <div class="grid items-start gap-5 lg:grid-cols-[1.15fr_0.95fr]">
         <!-- Kolom Kiri: Info Pemesan, Pipeline & Rincian Item -->
@@ -224,7 +276,7 @@ const remaining = computed(() => {
               <div class="flex flex-wrap items-end gap-2">
                 <div class="flex-1 min-w-[160px]">
                   <label for="ord-ship" class="block text-xs font-semibold text-muted">Ongkos Kirim (Rp · 0 = Free / Ambil Studio)</label>
-                  <input id="ord-ship" v-model.number="shippingInput" type="number" min="0" class="input mt-1 !min-h-10 font-bold tabular" />
+                  <NumberInput id="ord-ship" v-model="shippingInput" min="0" class="input mt-1 !min-h-10 font-bold tabular" />
                 </div>
                 <button type="button" :disabled="saving" class="btn btn-outline !min-h-10 !rounded-xl !px-4 !text-xs" @click="saveShippingInfo">Simpan Alamat &amp; Ongkir</button>
               </div>
@@ -249,12 +301,12 @@ const remaining = computed(() => {
             <div class="mt-4 space-y-3 text-sm">
               <div class="flex justify-between">
                 <span class="text-muted">Estimasi Awal (Web Publik)</span>
-                <span class="font-bold tabular">Rp {{ formatEstimate(order.estimated_min, order.estimated_max) }}</span>
+                <span class="font-bold tabular">{{ formatEstimate(order.estimated_min, order.estimated_max) }}</span>
               </div>
               <div>
                 <label for="final-price" class="block text-xs font-semibold text-muted">Harga Final + Ongkir (Rp)</label>
                 <div class="mt-1 flex gap-2">
-                  <input id="final-price" v-model="finalPriceInput" type="number" min="0" class="input !min-h-10 !rounded-xl font-bold tabular" placeholder="245000" />
+                  <NumberInput id="final-price" v-model="finalPriceInput" min="0" class="input !min-h-10 !rounded-xl font-bold tabular" placeholder="245000" />
                   <button type="button" :disabled="saving" class="btn btn-outline !min-h-10 !rounded-xl !px-4 !text-xs" @click="saveFinalPrice">Simpan</button>
                 </div>
               </div>
@@ -299,7 +351,7 @@ const remaining = computed(() => {
       <form class="mt-4 space-y-3" @submit.prevent="submitPayment">
         <div>
           <label for="pay-amt" class="block text-xs font-semibold text-muted">Nominal Masuk (Rp) *</label>
-          <input id="pay-amt" v-model.number="payAmount" type="number" min="1" required class="input mt-1 font-bold tabular" />
+          <NumberInput id="pay-amt" v-model="payAmount" min="1" required class="input mt-1 font-bold tabular" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -312,9 +364,7 @@ const remaining = computed(() => {
           <div>
             <label for="pay-method" class="block text-xs font-semibold text-muted">Metode</label>
             <select id="pay-method" v-model="payMethod" class="input mt-1">
-              <option>Transfer BCA</option>
-              <option>QRIS</option>
-              <option>Cash</option>
+              <option v-for="m in activeMethods" :key="m.id">{{ m.name }}</option>
             </select>
           </div>
         </div>

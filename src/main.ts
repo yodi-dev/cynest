@@ -10,5 +10,8 @@ import '@fontsource/plus-jakarta-sans/700.css'
 import './styles/main.css'
 import App from './App.vue'
 import { router } from './router'
+import { installValidationMessages } from './lib/validationMessages'
+
+installValidationMessages()
 
 createApp(App).use(createHead()).use(router).mount('#app')

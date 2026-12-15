@@ -26,6 +26,25 @@ export interface StudioSettings {
   invoice_terms: string
 }
 
+export const PAYMENT_METHOD_TYPES = ['bank', 'ewallet', 'qris', 'cash', 'other'] as const
+export type PaymentMethodType = (typeof PAYMENT_METHOD_TYPES)[number]
+export const PAYMENT_METHOD_LABELS: Record<PaymentMethodType, string> = {
+  bank: 'Transfer Bank',
+  ewallet: 'E-Wallet',
+  qris: 'QRIS',
+  cash: 'Tunai',
+  other: 'Lainnya',
+}
+
+export interface PaymentMethod {
+  id: string
+  name: string
+  type: PaymentMethodType
+  account_info: string
+  is_active: boolean
+  sort_order: number
+}
+
 export interface Category {
   id: string
   name: string

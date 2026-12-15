@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NumberInput from '@/components/ui/NumberInput.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { mediaUrl } from '@/lib/api'
 import { formatPriceRange, formatEstimate } from '@/lib/format'
@@ -124,7 +125,7 @@ onBeforeUnmount(() => {
                 <label for="qty" class="text-sm font-semibold sm:text-base">Jumlah Pesanan</label>
                 <div class="flex items-center rounded-full bg-ink/[0.06]">
                   <button class="size-10 text-lg font-bold sm:size-11 sm:text-xl" aria-label="Kurangi" @click="qty = Math.max(product.min_order_qty, qty - 1)">−</button>
-                  <input id="qty" v-model.number="qty" type="number" :min="product.min_order_qty" class="w-14 bg-transparent text-center text-sm font-bold text-primary tabular outline-none sm:w-16 sm:text-base" @blur="qty = Math.max(product.min_order_qty, Math.floor(qty) || product.min_order_qty)" />
+                  <NumberInput id="qty" v-model="qty" :min="product.min_order_qty" class="w-14 bg-transparent text-center text-sm font-bold text-primary tabular outline-none sm:w-16 sm:text-base" @blur="qty = Math.max(product.min_order_qty, Math.floor(qty) || product.min_order_qty)" />
                   <button class="size-10 text-lg font-bold sm:size-11 sm:text-xl" aria-label="Tambah" @click="qty++">+</button>
                 </div>
               </div>

@@ -21,6 +21,8 @@ orderRoutes.get('/', async (c) => {
   if (status && VALID_STATUS.has(status)) {
     where.push('o.production_status = ?')
     params.push(status)
+  } else {
+    where.push("o.production_status != 'batal'")
   }
   if (payStatus === 'unpaid_or_dp') {
     where.push("o.payment_status IN ('unpaid', 'dp')")
@@ -79,10 +81,55 @@ orderRoutes.post('/', async (c) => {
   const b = await c.req.json<Record<string, unknown>>().catch(() => ({}) as Record<string, unknown>)
   const customerName = str(b.customer_name, 'customer_name', { max: 100, required: true })
   const wa = str(b.customer_whatsapp, 'customer_whatsapp', { max: 24, required: true }).replace(/[^\d+]/g, '')
-  const title = str(b.title, 'title', { max: 160, required: true })
-  const orderType = b.order_type === 'custom' ? 'custom' : 'catalog'
-  const qty = int(b.quantity, 'quantity', { min: 1, max: 100_000, fallback: 1 })
-  const totalAmount = b.total_amount != null && b.total_amount !== '' ? int(b.total_amount, 'total_amount', { min: 0 }) : null
+  const rawItems = Array.isArray(b.items) ? b.items : []
+  if (rawItems.length > 30) throw new ValidationError('items', 'Maksimal 30 item per pesanan')
+
+  const itemRows: Array<{
+    id: string
+    product_id: string | null
+    product_name: string
+    quantity: number
+    unit_price_min: number
+    notes: string
+  }> = []
+
+  let qty = 0
+  let itemsSubtotal = 0
+  for (const raw of rawItems) {
+    const it = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
+    const productId = it.product_id ? str(it.product_id, 'product_id', { max: 80 }) : null
+    const productName = str(it.product_name, 'product_name', { max: 120, required: true })
+    const itemQty = int(it.quantity, 'quantity', { min: 1, max: 100_000 })
+    const unitPrice = int(it.unit_price, 'unit_price', { min: 0, fallback: 0 })
+    const itemNotes = str(it.notes, 'notes', { max: 300 })
+    qty += itemQty
+    itemsSubtotal += unitPrice * itemQty
+    itemRows.push({
+      id: crypto.randomUUID(),
+      product_id: productId || null,
+      product_name: productName,
+      quantity: itemQty,
+      unit_price_min: unitPrice,
+      notes: itemNotes,
+    })
+  }
+
+  let title = str(b.title, 'title', { max: 160, required: itemRows.length === 0 })
+  if (!title && itemRows.length) {
+    title =
+      itemRows.length === 1
+        ? `${itemRows[0].product_name} (${itemRows[0].quantity} pcs)`
+        : `Order ${itemRows.length} Item (${qty} pcs)`
+  }
+  if (!itemRows.length) qty = int(b.quantity, 'quantity', { min: 1, max: 100_000, fallback: 1 })
+
+  const orderType = itemRows.length ? 'catalog' : b.order_type === 'custom' ? 'custom' : 'catalog'
+  const totalAmount =
+    b.total_amount != null && b.total_amount !== ''
+      ? int(b.total_amount, 'total_amount', { min: 0 })
+      : itemsSubtotal > 0
+        ? itemsSubtotal
+        : null
   const deadlineDate = b.deadline_date ? str(b.deadline_date, 'deadline_date', { max: 30 }) : null
   const customerAddress = str(b.customer_address, 'customer_address', { max: 400 })
   const shippingCost = int(b.shipping_cost, 'shipping_cost', { min: 0, fallback: 0 })
@@ -91,14 +138,41 @@ orderRoutes.post('/', async (c) => {
   const id = crypto.randomUUID()
   const code = await generateOrderCode(c.env.DB)
 
-  await c.env.DB.prepare(
-    `INSERT INTO orders (
-      id, order_code, order_type, customer_name, customer_whatsapp, customer_address, shipping_cost, title, quantity,
-      deadline_date, notes, total_amount, production_status, payment_status, paid_amount, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'baru', 'unpaid', 0, ?, ?)`,
-  )
-    .bind(id, code, orderType, customerName, wa, customerAddress, shippingCost, title, qty, deadlineDate, notes, totalAmount, now, now)
-    .run()
+  const stmts: D1PreparedStatement[] = [
+    c.env.DB.prepare(
+      `INSERT INTO orders (
+        id, order_code, order_type, customer_name, customer_whatsapp, customer_address, shipping_cost, title, quantity,
+        deadline_date, notes, estimated_min, estimated_max, total_amount, production_status, payment_status, paid_amount, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'baru', 'unpaid', 0, ?, ?)`,
+    ).bind(
+      id,
+      code,
+      orderType,
+      customerName,
+      wa,
+      customerAddress,
+      shippingCost,
+      title,
+      qty,
+      deadlineDate,
+      notes,
+      itemsSubtotal,
+      itemsSubtotal,
+      totalAmount,
+      now,
+      now,
+    ),
+  ]
+
+  for (const it of itemRows) {
+    stmts.push(
+      c.env.DB.prepare(
+        'INSERT INTO order_items (id, order_id, product_id, product_name, quantity, unit_price_min, unit_price_max, notes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      ).bind(it.id, id, it.product_id, it.product_name, it.quantity, it.unit_price_min, it.unit_price_min, it.notes, now),
+    )
+  }
+
+  await c.env.DB.batch(stmts)
 
   const created = await c.env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(id).first()
   return c.json(toOrder(created as Record<string, unknown>), 201)
@@ -185,7 +259,11 @@ orderRoutes.post('/:id/payments', async (c) => {
 })
 
 orderRoutes.delete('/:id', async (c) => {
+  const id = c.req.param('id')
   const now = nowIso()
-  await c.env.DB.prepare('UPDATE orders SET deleted_at = ?, updated_at = ? WHERE id = ?').bind(now, now, c.req.param('id')).run()
+  await c.env.DB.batch([
+    c.env.DB.prepare('UPDATE orders SET deleted_at = ?, updated_at = ? WHERE id = ?').bind(now, now, id),
+    c.env.DB.prepare('UPDATE transactions SET deleted_at = ?, updated_at = ? WHERE order_id = ? AND deleted_at IS NULL').bind(now, now, id),
+  ])
   return c.json({ ok: true })
 })

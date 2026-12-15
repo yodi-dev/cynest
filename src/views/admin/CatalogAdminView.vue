@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { confirmDialog } from '@/composables/useConfirm'
+import NumberInput from '@/components/ui/NumberInput.vue'
 import { computed, onMounted, ref } from 'vue'
 import { loadAdminCatalog, removeCategory, saveCategory, type AdminCatalog } from '@/repositories/adminCatalogRepository'
 import { mediaUrl } from '@/lib/api'
@@ -70,7 +72,7 @@ async function submitCat() {
   }
 }
 async function delCat(id: string) {
-  if (!confirm('Hapus kategori ini?')) return
+  if (!(await confirmDialog({ title: 'Hapus kategori ini?', message: 'Kategori hanya bisa dihapus jika tidak dipakai produk mana pun.', confirmText: 'Hapus', danger: true }))) return
   try {
     await removeCategory(id)
     await load()
@@ -123,7 +125,7 @@ async function delCat(id: string) {
         <input v-model="catForm.description" class="input md:col-span-2" placeholder="Deskripsi singkat" maxlength="300" />
         <input v-model="catForm.min_order_label" class="input" placeholder="Min. order (mis. Min. 1 pcs)" />
         <input v-model="catForm.lead_time_label" class="input" placeholder="Lama pengerjaan (mis. 3–5 hari kerja)" />
-        <input v-model.number="catForm.sort_order" type="number" class="input" placeholder="Urutan" />
+        <NumberInput v-model="catForm.sort_order" class="input" placeholder="Urutan" />
         <button class="btn btn-primary !rounded-xl">{{ catForm.id ? 'Simpan Kategori' : '+ Tambah Kategori Baru' }}</button>
         <p v-if="catErr" role="alert" class="text-sm text-danger md:col-span-2">{{ catErr }}</p>
       </form>

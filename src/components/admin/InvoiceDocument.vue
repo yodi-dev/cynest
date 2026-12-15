@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { StudioSettings } from '@shared/types'
+import type { PaymentMethod, StudioSettings } from '@shared/types'
 import { formatRupiah } from '@/lib/format'
 
 export interface InvoiceLine {
@@ -17,12 +17,21 @@ const props = defineProps<{
   shippingCost: number
   depositAmount: number
   settings: StudioSettings
+  paymentMethods?: PaymentMethod[]
 }>()
 
 const subTotal = computed(() => props.lines.reduce((s, l) => s + (Number(l.price) || 0) * (Number(l.qty) || 0), 0))
 const grandTotal = computed(() => Math.max(0, subTotal.value + (Number(props.shippingCost) || 0) - (Number(props.depositAmount) || 0)))
 const paddedRows = computed(() => Math.max(0, 7 - props.lines.length))
-const bankLines = computed(() => props.settings.payment_bank_info.split('\n').map((s) => s.trim()).filter(Boolean))
+const bankLines = computed(() => {
+  const lines: string[] = []
+  for (const m of props.paymentMethods ?? []) {
+    if (!m.is_active || !m.account_info.trim()) continue
+    lines.push(m.name, ...m.account_info.split('\n').map((s) => s.trim()).filter(Boolean))
+  }
+  if (lines.length) return lines
+  return props.settings.payment_bank_info.split('\n').map((s) => s.trim()).filter(Boolean)
+})
 
 function formatPhoneDisplay(wa: string) {
   const digits = wa.replace(/\D/g, '')
