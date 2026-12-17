@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { api, ApiError } from '@/lib/api'
+import { api, ApiError, OfflineError } from '@/lib/api'
 import { logout } from '@/composables/useAuth'
 import { db } from '@/db/dexie'
 import { pendingCount } from '@/services/syncEngine'
@@ -45,11 +45,14 @@ async function save() {
   msg.value = ''
   err.value = ''
   try {
-    form.value = await api.put<StudioSettings>('/api/admin/settings', form.value)
-    await db.studio_settings.put({ key: 'settings', value: form.value, updated_at: new Date().toISOString() })
+    const saved = await api.put<StudioSettings>('/api/admin/settings', form.value)
+    form.value = saved
+    await db.studio_settings.put({ key: 'settings', value: saved, updated_at: new Date().toISOString() })
     msg.value = 'Pengaturan tersimpan.'
   } catch (e) {
-    err.value = e instanceof ApiError ? e.message : 'Gagal menyimpan (periksa koneksi)'
+    if (e instanceof ApiError) err.value = e.message
+    else if (e instanceof OfflineError) err.value = 'Gagal menyimpan (periksa koneksi)'
+    else err.value = e instanceof Error ? e.message : 'Gagal menyimpan pengaturan'
   } finally {
     saving.value = false
   }
