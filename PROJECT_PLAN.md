@@ -105,8 +105,8 @@ Tidak ada *override* stack; seluruh komponen mengikuti *Default Tech Stack* agar
 - [x] Pasang **Cloudflare Web Analytics** (gratis & ringan — aktif otomatis di `https://cynest.my.id`).
 
 ### Fase 7: Deployment Cloudflare & Smoke Test — `[WAJIB]`
-- [ ] Hubungkan repositori Git ke **Cloudflare Pages** untuk *auto-deploy* (CI/CD).
-- [ ] Konfigurasi *custom domain*, SSL/HTTPS, *environment variables*, migrasi **Cloudflare D1**, dan binding bucket **Cloudflare R2**.
+- [x] Hubungkan repositori Git ke **Cloudflare Pages** untuk *auto-deploy* (CI/CD).
+- [x] Konfigurasi *custom domain* (`https://cynest.my.id`), SSL/HTTPS, *environment variables*, migrasi **Cloudflare D1**, dan binding bucket **Cloudflare R2**.
 - [ ] Aktifkan jadwal backup berkala database D1 dan logging ringan di Workers/Functions.
 - [ ] Lakukan **Smoke Test** langsung di domain produksi menggunakan iPad temanmu dan HP pengunjung (install PWA, kirim test order ke WA, update status & keuangan di iPad, uji kondisi offline/online).
 
@@ -114,6 +114,6 @@ Tidak ada *override* stack; seluruh komponen mengikuti *Default Tech Stack* agar
 
 ## 5. Status & Langkah Selanjutnya
 
-> **Status Saat Ini (`v0.5.0`):** **Fase 1 – Fase 4 & Fase 6 selesai.** Domain produksi `https://cynest.my.id` sudah aktif beserta SEO teknis (`robots.txt`, `sitemap.xml`, `_headers` `X-Robots-Tag`, Open Graph, canonical, JSON-LD, Cloudflare Web Analytics) dan fitur **Ganti Sandi Admin** di Pengaturan Studio.
+> **Status Saat Ini (`v0.6.0`):** **Fase 1 – Fase 4 & Fase 6 selesai.** Domain `https://cynest.my.id` sudah aktif beserta SEO teknis, fitur **Ganti Sandi Admin**, perbaikan *outside-click* modal & IndexedDB `SettingsView`, serta sistem **Motion & Micro-Interactions** menyeluruh (dialog/sheet transitions, drawer, GPU switch, cart bump, hero stagger, hover lift & `v-reveal`).
 
 Langkah berikutnya adalah melanjutkan **Fase 5** (QA end-to-end, uji PWA & mode offline iPad/mobile, audit keamanan, performa Lighthouse) serta **Fase 7** (Smoke Test menyeluruh di domain produksi `https://cynest.my.id`).
