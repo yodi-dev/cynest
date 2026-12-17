@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { useCatalog } from '@/composables/useCatalog'
+import { closeDialog, openDialog } from '@/lib/motion'
 
 const { settings } = useCatalog()
 const dlg = ref<HTMLDialogElement>()
@@ -23,10 +24,10 @@ watch(
     if (st === 'TUTUP' || st === 'FULL SLOT') {
       if (sessionStorage.getItem(NOTICE_KEY) === st) return
       await nextTick()
-      if (!dlg.value?.open) dlg.value?.showModal()
+      openDialog(dlg.value)
     } else {
       sessionStorage.removeItem(NOTICE_KEY)
-      if (dlg.value?.open) dlg.value.close()
+      await closeDialog(dlg.value)
     }
   },
   { immediate: true },
@@ -34,7 +35,7 @@ watch(
 
 function dismiss() {
   if (isClosed.value || isFull.value) sessionStorage.setItem(NOTICE_KEY, status.value)
-  dlg.value?.close()
+  void closeDialog(dlg.value)
 }
 </script>
 

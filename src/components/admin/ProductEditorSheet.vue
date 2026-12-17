@@ -3,6 +3,7 @@ import { confirmDialog } from '@/composables/useConfirm'
 import NumberInput from '@/components/ui/NumberInput.vue'
 import { computed, onMounted, ref } from 'vue'
 import { api, ApiError, mediaUrl } from '@/lib/api'
+import { closeDialog, openDialog } from '@/lib/motion'
 import { compressImage } from '@/services/imageCompressor'
 import { removeProduct, saveProduct, type ProductInput } from '@/repositories/adminCatalogRepository'
 import { refreshPending } from '@/services/syncEngine'
@@ -38,7 +39,11 @@ const uploading = ref(false)
 const error = ref('')
 const isLocal = computed(() => !!p?.id.startsWith('local-'))
 
-onMounted(() => dlg.value?.showModal())
+onMounted(() => openDialog(dlg.value))
+
+function requestClose() {
+  void closeDialog(dlg.value, () => emit('close'))
+}
 
 async function onFiles(e: Event) {
   const input = e.target as HTMLInputElement
@@ -85,7 +90,7 @@ async function submit() {
     }
     await saveProduct(input, p?.id)
     await refreshPending()
-    emit('saved')
+    await closeDialog(dlg.value, () => emit('saved'))
   } catch (e) {
     error.value = e instanceof ApiError ? e.message : e instanceof Error ? e.message : 'Gagal menyimpan'
   } finally {
@@ -99,7 +104,7 @@ async function del() {
   try {
     await removeProduct(p.id)
     await refreshPending()
-    emit('saved')
+    await closeDialog(dlg.value, () => emit('saved'))
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Gagal menghapus'
   } finally {
@@ -109,11 +114,11 @@ async function del() {
 </script>
 
 <template>
-  <dialog ref="dlg" aria-label="Editor produk" class="m-0 ml-auto h-dvh max-h-none w-full max-w-2xl bg-surface p-0 text-ink" @cancel.prevent="emit('close')" @click.self="emit('close')">
+  <dialog ref="dlg" aria-label="Editor produk" class="dialog-sheet m-0 ml-auto h-dvh max-h-none w-full max-w-2xl bg-surface p-0 text-ink" @cancel.prevent="requestClose" @click.self="requestClose">
     <form class="safe-top safe-bottom flex h-dvh flex-col" @submit.prevent="submit">
       <header class="flex items-center justify-between border-b border-ink/10 bg-card p-5">
         <h2 class="text-xl font-bold">{{ p ? 'Edit Produk' : 'Tambah Produk Baru' }}</h2>
-        <button type="button" class="grid size-11 place-items-center rounded-full bg-primary/10" aria-label="Tutup" @click="emit('close')">✕</button>
+        <button type="button" class="grid size-11 place-items-center rounded-full bg-primary/10" aria-label="Tutup" @click="requestClose">✕</button>
       </header>
 
       <div class="flex-1 space-y-4 overflow-y-auto p-5">

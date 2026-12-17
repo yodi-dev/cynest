@@ -99,7 +99,8 @@ async function delCat(id: string) {
       </div>
     </header>
 
-    <section v-if="catOpen" class="rounded-3xl border border-ink/10 bg-card p-5">
+    <Transition name="ui-pop">
+      <section v-if="catOpen" class="rounded-3xl border border-ink/10 bg-card p-5">
       <div class="flex items-center justify-between">
         <div>
           <p class="eyebrow text-primary">Kelola kategori bento web publik</p>
@@ -129,7 +130,8 @@ async function delCat(id: string) {
         <button class="btn btn-primary !rounded-xl">{{ catForm.id ? 'Simpan Kategori' : '+ Tambah Kategori Baru' }}</button>
         <p v-if="catErr" role="alert" class="text-sm text-danger md:col-span-2">{{ catErr }}</p>
       </form>
-    </section>
+      </section>
+    </Transition>
 
     <div class="flex flex-wrap items-center gap-2">
       <input v-model="q" type="search" class="input !min-h-10 !w-full !rounded-xl !bg-card sm:!w-64" placeholder="Cari karya atau kategori…" aria-label="Cari karya" />

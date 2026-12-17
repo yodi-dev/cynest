@@ -119,8 +119,12 @@ async function out() {
         <label class="block"><span class="text-xs font-semibold text-muted">Terms &amp; Conditions (Invoice)</span><textarea v-model="form.invoice_terms" class="input mt-1 text-xs" rows="2" maxlength="400"></textarea></label>
         <label class="block"><span class="text-xs font-semibold text-muted">Template Pembuka Pesan WA Checkout</span><textarea v-model="form.wa_checkout_template" class="input mt-1 text-sm" rows="2" maxlength="300"></textarea></label>
 
-        <p v-if="msg" role="status" class="rounded-xl bg-emerald-100 p-3 text-sm font-semibold text-emerald-900">{{ msg }}</p>
-        <p v-if="err" role="alert" class="rounded-xl bg-red-100 p-3 text-sm font-semibold text-red-800">{{ err }}</p>
+        <Transition name="ui-pop">
+          <p v-if="msg" role="status" class="rounded-xl bg-emerald-100 p-3 text-sm font-semibold text-emerald-900">{{ msg }}</p>
+        </Transition>
+        <Transition name="ui-pop">
+          <p v-if="err" role="alert" class="rounded-xl bg-red-100 p-3 text-sm font-semibold text-red-800">{{ err }}</p>
+        </Transition>
         <button class="btn btn-primary w-full !min-h-11 !rounded-xl" :disabled="saving">{{ saving ? 'Menyimpan…' : 'Simpan Pengaturan Studio' }}</button>
       </form>
 
@@ -179,8 +183,12 @@ async function out() {
             <input v-model="showPw" type="checkbox" class="size-4 accent-primary" />
             Tampilkan sandi
           </label>
-          <p v-if="pwMsg" role="status" class="rounded-xl bg-emerald-100 p-3 text-sm font-semibold text-emerald-900">{{ pwMsg }}</p>
-          <p v-if="pwErr" role="alert" class="rounded-xl bg-red-100 p-3 text-sm font-semibold text-red-800">{{ pwErr }}</p>
+          <Transition name="ui-pop">
+            <p v-if="pwMsg" role="status" class="rounded-xl bg-emerald-100 p-3 text-sm font-semibold text-emerald-900">{{ pwMsg }}</p>
+          </Transition>
+          <Transition name="ui-pop">
+            <p v-if="pwErr" role="alert" class="rounded-xl bg-red-100 p-3 text-sm font-semibold text-red-800">{{ pwErr }}</p>
+          </Transition>
           <button class="btn btn-primary w-full !min-h-11 !rounded-xl" :disabled="pwSaving">{{ pwSaving ? 'Menyimpan…' : 'Simpan Sandi Baru' }}</button>
         </form>
 

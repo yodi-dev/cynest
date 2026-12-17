@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
 import { answerConfirm, confirmState } from '@/composables/useConfirm'
+import { closeDialog, openDialog } from '@/lib/motion'
 
 const dlg = ref<HTMLDialogElement>()
 const cancelBtn = ref<HTMLButtonElement>()
@@ -9,11 +10,11 @@ watch(
   () => confirmState.open,
   async (open) => {
     if (open) {
-      dlg.value?.showModal()
+      openDialog(dlg.value)
       await nextTick()
       cancelBtn.value?.focus()
     } else if (dlg.value?.open) {
-      dlg.value.close()
+      await closeDialog(dlg.value)
     }
   },
 )

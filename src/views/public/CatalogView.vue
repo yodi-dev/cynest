@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useHead } from '@unhead/vue'
 import { useCatalog } from '@/composables/useCatalog'
 import { useCart } from '@/composables/useCart'
 import { mediaUrl } from '@/lib/api'
+import { vReveal } from '@/lib/motion'
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL, absoluteUrl } from '@/lib/seo'
 import { formatEstimate, formatShort } from '@/lib/format'
 import ProductLightbox from '@/components/public/catalog/ProductLightbox.vue'
@@ -57,6 +58,22 @@ useHead({
 const open = (slug: string) => router.push(`/katalog/${slug}`)
 const close = () => router.push('/katalog')
 const select = (slug: string) => slug !== route.params.slug && router.replace(`/katalog/${slug}`)
+
+const cartBump = ref(false)
+let bumpTimer: ReturnType<typeof setTimeout> | undefined
+watch(
+  () => cart.totalQty.value,
+  (next, prev) => {
+    if (next > prev) {
+      cartBump.value = false
+      clearTimeout(bumpTimer)
+      requestAnimationFrame(() => {
+        cartBump.value = true
+        bumpTimer = setTimeout(() => { cartBump.value = false }, 240)
+      })
+    }
+  },
+)
 </script>
 
 <template>
@@ -64,9 +81,9 @@ const select = (slug: string) => slug !== route.params.slug && router.replace(`/
     <!-- Clean Editorial Header (Figcraft PUB-D2 / PUB-M2) -->
     <section class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div class="max-w-2xl">
-        <span class="tag-label">[ 02 · Katalog kategori ]</span>
-        <h1 class="mt-3 text-3xl font-extrabold md:text-5xl">Jelajahi Karya Berdasarkan Kategori</h1>
-        <p class="mt-3 text-sm text-muted md:text-base">
+        <span class="tag-label hero-stagger" style="--stagger: 0">[ 02 · Katalog kategori ]</span>
+        <h1 class="hero-stagger mt-3 text-3xl font-extrabold md:text-5xl" style="--stagger: 1">Jelajahi Karya Berdasarkan Kategori</h1>
+        <p class="hero-stagger mt-3 text-sm text-muted md:text-base" style="--stagger: 2">
           <span class="md:hidden">Ketuk salah satu kategori untuk melihat galeri karya &amp; masukkan beberapa varian ke keranjang.</span>
           <span class="hidden md:inline">Klik salah satu kategori untuk melihat galeri karya &amp; masukkan beberapa varian ke keranjang.</span>
         </p>
@@ -85,35 +102,41 @@ const select = (slug: string) => slug !== route.params.slug && router.replace(`/
     <EmptyState v-else-if="!byCat.length" title="Katalog belum tersedia" text="Ajukan custom order langsung ke studio."><RouterLink to="/custom" class="btn btn-primary">Ajukan Custom Order →</RouterLink></EmptyState>
 
     <div v-else class="mt-8 grid gap-5 md:grid-cols-2">
-      <article v-for="({ c, items, photos }, n) in byCat" :key="c.id" class="flex flex-col rounded-3xl border-2 border-ink bg-card p-3 md:p-4">
+      <article v-for="({ c, items, photos }, n) in byCat" :key="c.id" v-reveal="(n % 2) * 70" class="group card-lift flex flex-col rounded-3xl border-2 border-ink bg-card p-3 md:p-4">
         <button
           class="grid h-56 w-full gap-2 overflow-hidden rounded-2xl text-left sm:h-64"
           :class="photos.length >= 3 ? 'grid-cols-[2fr_1fr] grid-rows-2' : photos.length === 2 ? 'grid-cols-[1.5fr_1fr] grid-rows-1' : 'grid-cols-1 grid-rows-1'"
           :aria-label="`Buka galeri ${c.name}`"
           @click="open(items[0].slug)"
         >
-          <img
+          <span
             v-if="photos[0]"
-            :src="mediaUrl(photos[0])"
-            :alt="items[0].name"
-            loading="lazy"
-            class="h-full min-h-0 w-full rounded-2xl object-cover"
+            class="block h-full min-h-0 w-full overflow-hidden rounded-2xl"
             :class="photos.length >= 3 ? 'row-span-2' : ''"
-          />
-          <img
-            v-if="photos[1]"
-            :src="mediaUrl(photos[1])"
-            alt=""
-            loading="lazy"
-            class="h-full min-h-0 w-full rounded-2xl object-cover"
-          />
-          <img
-            v-if="photos[2]"
-            :src="mediaUrl(photos[2])"
-            alt=""
-            loading="lazy"
-            class="h-full min-h-0 w-full rounded-2xl object-cover"
-          />
+          >
+            <img
+              :src="mediaUrl(photos[0])"
+              :alt="items[0].name"
+              loading="lazy"
+              class="card-zoom-img h-full w-full object-cover"
+            />
+          </span>
+          <span v-if="photos[1]" class="block h-full min-h-0 w-full overflow-hidden rounded-2xl">
+            <img
+              :src="mediaUrl(photos[1])"
+              alt=""
+              loading="lazy"
+              class="card-zoom-img h-full w-full object-cover"
+            />
+          </span>
+          <span v-if="photos[2]" class="block h-full min-h-0 w-full overflow-hidden rounded-2xl">
+            <img
+              :src="mediaUrl(photos[2])"
+              alt=""
+              loading="lazy"
+              class="card-zoom-img h-full w-full object-cover"
+            />
+          </span>
         </button>
         <div class="flex flex-1 flex-col px-1 pb-1 pt-4">
           <div class="flex items-center justify-between gap-2">
@@ -125,18 +148,24 @@ const select = (slug: string) => slug !== route.params.slug && router.replace(`/
           <div class="mt-auto flex items-center justify-between gap-3 border-t border-ink/10 pt-3.5">
             <p class="text-xs text-muted sm:text-sm">{{ [c.min_order_label, c.lead_time_label].filter(Boolean).join(' · ') }}</p>
             <button class="btn btn-primary shrink-0 whitespace-nowrap !px-4 !text-xs sm:!px-5 sm:!text-sm" @click="open(items[0].slug)">
-              Buka Galeri<span class="hidden sm:inline">&nbsp;({{ items.length }})</span> →
+              Buka Galeri<span class="hidden sm:inline">&nbsp;({{ items.length }})</span> <span class="arrow-shift" aria-hidden="true">→</span>
             </button>
           </div>
         </div>
       </article>
 
       <!-- Kartu 06: Lain-Lain (Custom Bebas) -->
-      <article class="flex flex-col rounded-3xl border-2 border-ink bg-card p-3 md:p-4">
+      <article v-reveal="(byCat.length % 2) * 70" class="group card-lift flex flex-col rounded-3xl border-2 border-ink bg-card p-3 md:p-4">
         <RouterLink to="/custom" class="grid h-56 w-full grid-cols-[2fr_1fr] grid-rows-2 gap-2 overflow-hidden rounded-2xl text-left sm:h-64" aria-label="Ajukan Custom Order Lain-Lain">
-          <img src="/img/workspace-design.webp" alt="Konsultasi & desain custom studio Cynest" loading="lazy" class="row-span-2 h-full min-h-0 w-full rounded-2xl object-cover" />
-          <img src="/img/hero-workshop.webp" alt="" loading="lazy" class="h-full min-h-0 w-full rounded-2xl object-cover" />
-          <img src="/img/laser-wood.webp" alt="" loading="lazy" class="h-full min-h-0 w-full rounded-2xl object-cover" />
+          <span class="row-span-2 block h-full min-h-0 w-full overflow-hidden rounded-2xl">
+            <img src="/img/workspace-design.webp" alt="Konsultasi & desain custom studio Cynest" loading="lazy" class="card-zoom-img h-full w-full object-cover" />
+          </span>
+          <span class="block h-full min-h-0 w-full overflow-hidden rounded-2xl">
+            <img src="/img/hero-workshop.webp" alt="" loading="lazy" class="card-zoom-img h-full w-full object-cover" />
+          </span>
+          <span class="block h-full min-h-0 w-full overflow-hidden rounded-2xl">
+            <img src="/img/laser-wood.webp" alt="" loading="lazy" class="card-zoom-img h-full w-full object-cover" />
+          </span>
         </RouterLink>
         <div class="flex flex-1 flex-col px-1 pb-1 pt-4">
           <div class="flex items-center justify-between gap-2">
@@ -148,26 +177,28 @@ const select = (slug: string) => slug !== route.params.slug && router.replace(`/
           <div class="mt-auto flex items-center justify-between gap-3 border-t border-ink/10 pt-3.5">
             <p class="text-xs text-muted sm:text-sm">Bebas bentuk &amp; bahan · 3–7 hari</p>
             <RouterLink to="/custom" class="btn btn-primary shrink-0 whitespace-nowrap !px-4 !text-xs sm:!px-5 sm:!text-sm">
-              Ajukan Custom →
+              Ajukan Custom <span class="arrow-shift" aria-hidden="true">→</span>
             </RouterLink>
           </div>
         </div>
       </article>
     </div>
 
-    <section class="mt-10 flex flex-col items-start justify-between gap-4 rounded-3xl bg-accent p-6 md:flex-row md:items-center md:p-8">
+    <section v-reveal class="mt-10 flex flex-col items-start justify-between gap-4 rounded-3xl bg-accent p-6 md:flex-row md:items-center md:p-8">
       <div>
         <p class="eyebrow text-primary-deep">[ Custom lab · ide bebas ]</p>
         <h2 class="mt-1 text-2xl font-extrabold">Belum ketemu bentuk yang dicari? Bisa request custom.</h2>
         <p class="mt-1">Kirim sketsa atau foto ide kamu — langsung terhubung ke WhatsApp studio.</p>
       </div>
-      <RouterLink to="/custom" class="btn btn-primary shrink-0">Ajukan Custom Order →</RouterLink>
+      <RouterLink to="/custom" class="btn btn-primary shrink-0">Ajukan Custom Order <span class="arrow-shift" aria-hidden="true">→</span></RouterLink>
     </section>
 
-    <button v-if="cart.count.value" class="safe-bottom fixed bottom-4 right-4 z-30 flex items-center gap-3 rounded-full border-2 border-highlight bg-primary py-2 pl-2 pr-5 text-left text-white shadow-xl" @click="cart.open.value = true">
-      <span class="grid size-9 place-items-center rounded-full bg-highlight font-bold text-ink">{{ cart.count.value }}</span>
-      <span class="text-sm"><b>Keranjang Pesanan · {{ cart.count.value }} Item</b><br /><span class="text-highlight">Est. {{ formatEstimate(cart.estMin.value, cart.estMax.value) }} · Buka →</span></span>
-    </button>
+    <Transition name="ui-slide-up">
+      <button v-if="cart.count.value" class="safe-bottom fixed bottom-4 right-4 z-30 flex items-center gap-3 rounded-full border-2 border-highlight bg-primary py-2 pl-2 pr-5 text-left text-white shadow-xl" @click="cart.open.value = true">
+        <span class="grid size-9 place-items-center rounded-full bg-highlight font-bold text-ink" :class="{ 'badge-bump': cartBump }">{{ cart.count.value }}</span>
+        <span class="text-sm"><b>Keranjang Pesanan · {{ cart.count.value }} Item</b><br /><span class="text-highlight">Est. {{ formatEstimate(cart.estMin.value, cart.estMax.value) }} · Buka →</span></span>
+      </button>
+    </Transition>
 
     <ProductLightbox v-if="openProduct" :key="openCategory?.id" :product="openProduct" :category="openCategory" :siblings="siblings" @close="close" @select="select" />
   </div>

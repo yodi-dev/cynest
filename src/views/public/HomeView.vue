@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import { useHead } from '@unhead/vue'
 import { useCatalog } from '@/composables/useCatalog'
 import { mediaUrl } from '@/lib/api'
+import { vReveal } from '@/lib/motion'
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL, absoluteUrl } from '@/lib/seo'
 import { formatPriceRange, formatShort } from '@/lib/format'
 import Skeleton from '@/components/ui/Skeleton.vue'
@@ -66,17 +67,17 @@ const values = ['Creative', 'Industrial', 'Playful', 'Experimental', 'Approachab
     <!-- HERO -->
     <section class="mx-auto grid max-w-[1200px] items-center gap-8 px-5 pb-12 pt-8 md:grid-cols-2 md:gap-10 md:px-8 md:pb-20 md:pt-16">
       <div>
-        <span class="tag-label">[ 01 · Creative Production Studio ]</span>
-        <h1 class="mt-4 text-[2.6rem] font-extrabold leading-[1.02] md:mt-5 md:text-6xl">
+        <span class="tag-label hero-stagger" style="--stagger: 0">[ 01 · Creative Production Studio ]</span>
+        <h1 class="hero-stagger mt-4 text-[2.6rem] font-extrabold leading-[1.02] md:mt-5 md:text-6xl" style="--stagger: 1">
           <template v-for="(line, idx) in heroTitleLines" :key="idx">
             <br v-if="idx > 0" />{{ line }}
           </template>
         </h1>
-        <p class="mt-4 max-w-md text-base leading-relaxed text-muted md:mt-5 md:text-lg">
+        <p class="hero-stagger mt-4 max-w-md text-base leading-relaxed text-muted md:mt-5 md:text-lg" style="--stagger: 2">
           {{ settings.hero_subheadline }}
         </p>
-        <div class="mt-6 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:gap-3 md:mt-7">
-          <RouterLink to="/katalog" class="btn btn-primary w-full !rounded-xl px-3 text-sm sm:w-auto sm:px-5 sm:text-[0.95rem]">Jelajahi Katalog →</RouterLink>
+        <div class="hero-stagger mt-6 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:gap-3 md:mt-7" style="--stagger: 3">
+          <RouterLink to="/katalog" class="btn btn-primary w-full !rounded-xl px-3 text-sm sm:w-auto sm:px-5 sm:text-[0.95rem]">Jelajahi Katalog <span class="arrow-shift" aria-hidden="true">→</span></RouterLink>
           <RouterLink to="/custom" class="btn btn-outline w-full !rounded-xl px-3 text-sm sm:w-auto sm:px-5 sm:text-[0.95rem]">
             <span class="sm:hidden">Custom Order</span>
             <span class="hidden sm:inline">Diskusi Custom Order</span>
@@ -84,7 +85,7 @@ const values = ['Creative', 'Industrial', 'Playful', 'Experimental', 'Approachab
         </div>
       </div>
 
-      <figure class="relative">
+      <figure class="hero-card-float relative">
         <span class="eyebrow tab-shape inline-block bg-primary px-4 py-2 text-highlight">Live from workshop · CYN-01</span>
         <div class="rounded-b-[1.75rem] rounded-tr-[1.75rem] bg-primary p-3 md:p-4">
           <img :src="mediaUrl(settings.workshop_photos.hero) || '/img/hero-workshop.webp'" alt="Mesin laser memotong gantungan kunci akrilik karakter" width="1200" height="800" fetchpriority="high" class="aspect-[4/3] w-full rounded-2xl object-cover" />
@@ -100,20 +101,20 @@ const values = ['Creative', 'Industrial', 'Playful', 'Experimental', 'Approachab
     </section>
 
     <!-- MARQUEE -->
-    <div class="overflow-hidden bg-ink py-3 text-highlight" aria-hidden="true">
-      <div class="flex w-max gap-10 whitespace-nowrap font-mono text-xs font-bold uppercase tracking-[0.12em]" style="animation: marquee 36s linear infinite">
+    <div class="marquee-wrap overflow-hidden bg-ink py-3 text-highlight" aria-hidden="true">
+      <div class="marquee-track flex w-max gap-10 whitespace-nowrap font-mono text-xs font-bold uppercase tracking-[0.12em]">
         <template v-for="n in 6" :key="n"><span v-for="m in marqueeItems" :key="m + n" class="flex gap-10">{{ m }} <span>•</span></span></template>
       </div>
     </div>
 
     <!-- FEATURED BENTO (02) -->
     <section class="mx-auto max-w-[1200px] px-5 py-12 md:px-8 md:py-20">
-      <div class="flex flex-wrap items-end justify-between gap-4">
+      <div v-reveal class="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p class="eyebrow text-primary">[ 02 · Katalog kurasi ]</p>
           <h2 class="mt-2 text-3xl font-bold md:text-4xl">Karya Pilihan Studio</h2>
         </div>
-        <RouterLink to="/katalog" class="btn btn-outline hidden md:inline-flex">Lihat Semua Kategori ({{ (categories.length || 5) + 1 }}) →</RouterLink>
+        <RouterLink to="/katalog" class="btn btn-outline hidden md:inline-flex">Lihat Semua Kategori ({{ (categories.length || 5) + 1 }}) <span class="arrow-shift" aria-hidden="true">→</span></RouterLink>
       </div>
 
       <div v-if="loading" class="mt-6 grid gap-4 md:mt-8 lg:grid-cols-[1.18fr_1fr]">
@@ -125,9 +126,9 @@ const values = ['Creative', 'Industrial', 'Playful', 'Experimental', 'Approachab
       </div>
 
       <div v-else class="mt-6 grid items-stretch gap-3.5 md:mt-8 md:gap-5 lg:grid-cols-[1.18fr_1fr]">
-        <RouterLink v-if="big" :to="`/katalog/${big.slug}`" class="group flex flex-col rounded-3xl bg-primary p-4 text-white md:p-5">
+        <RouterLink v-if="big" v-reveal="0" :to="`/katalog/${big.slug}`" class="group card-lift flex flex-col rounded-3xl bg-primary p-4 text-white md:p-5">
           <div class="aspect-[16/10] overflow-hidden rounded-2xl lg:aspect-auto lg:min-h-[15rem] lg:flex-1">
-            <img :src="mediaUrl(big.images[0])" :alt="big.name" loading="lazy" class="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
+            <img :src="mediaUrl(big.images[0])" :alt="big.name" loading="lazy" class="card-zoom-img size-full object-cover" />
           </div>
           <div class="flex flex-col gap-2 px-1 pb-1 pt-4 sm:flex-row sm:items-end sm:justify-between sm:gap-4 md:px-2 md:pt-5">
             <div>
@@ -147,10 +148,13 @@ const values = ['Creative', 'Industrial', 'Playful', 'Experimental', 'Approachab
           <div class="grid grid-cols-2 gap-3 lg:contents">
             <RouterLink
               v-if="small[0]"
+              v-reveal="60"
               :to="`/katalog/${small[0].slug}`"
-              class="group flex flex-col justify-between rounded-2xl border border-ink/10 bg-card p-3 lg:flex-row lg:items-center lg:gap-5 lg:rounded-3xl lg:p-5"
+              class="group card-lift flex flex-col justify-between rounded-2xl border border-ink/10 bg-card p-3 lg:flex-row lg:items-center lg:gap-5 lg:rounded-3xl lg:p-5"
             >
-              <img :src="mediaUrl(small[0].images[0])" :alt="small[0].name" loading="lazy" class="aspect-square w-full shrink-0 rounded-xl object-cover lg:h-36 lg:w-48 lg:aspect-[4/3] lg:rounded-2xl" />
+              <div class="aspect-square w-full shrink-0 overflow-hidden rounded-xl lg:h-36 lg:w-48 lg:aspect-[4/3] lg:rounded-2xl">
+                <img :src="mediaUrl(small[0].images[0])" :alt="small[0].name" loading="lazy" class="card-zoom-img size-full object-cover" />
+              </div>
               <div class="min-w-0 flex-1 pt-2.5 lg:pt-0">
                 <p class="eyebrow hidden text-primary lg:block">02 / {{ small[0].material.split('·')[0] }}</p>
                 <h3 class="text-sm font-bold leading-snug lg:mt-1 lg:text-xl">{{ small[0].name }}</h3>
@@ -161,10 +165,13 @@ const values = ['Creative', 'Industrial', 'Playful', 'Experimental', 'Approachab
 
             <RouterLink
               v-if="small[1]"
+              v-reveal="120"
               :to="`/katalog/${small[1].slug}`"
-              class="group flex flex-col justify-between rounded-2xl border border-ink/10 bg-card p-3 lg:hidden"
+              class="group card-lift flex flex-col justify-between rounded-2xl border border-ink/10 bg-card p-3 lg:hidden"
             >
-              <img :src="mediaUrl(small[1].images[0])" :alt="small[1].name" loading="lazy" class="aspect-square w-full rounded-xl object-cover" />
+              <div class="aspect-square w-full overflow-hidden rounded-xl">
+                <img :src="mediaUrl(small[1].images[0])" :alt="small[1].name" loading="lazy" class="card-zoom-img size-full object-cover" />
+              </div>
               <div class="pt-2.5">
                 <h3 class="text-sm font-bold leading-snug">{{ small[1].name }}</h3>
                 <p class="mt-1.5 text-sm font-extrabold text-primary tabular lg:text-base">start from {{ formatShort(small[1].price_min) }} / pcs</p>
@@ -175,23 +182,26 @@ const values = ['Creative', 'Industrial', 'Playful', 'Experimental', 'Approachab
           <div class="grid flex-1 gap-5 lg:grid-cols-2">
             <RouterLink
               v-if="small[1]"
+              v-reveal="120"
               :to="`/katalog/${small[1].slug}`"
-              class="group hidden flex-col justify-between rounded-3xl border border-ink/10 bg-card p-4 lg:flex"
+              class="group card-lift hidden flex-col justify-between rounded-3xl border border-ink/10 bg-card p-4 lg:flex"
             >
-              <img :src="mediaUrl(small[1].images[0])" :alt="small[1].name" loading="lazy" class="aspect-[16/10] w-full rounded-2xl object-cover" />
+              <div class="aspect-[16/10] w-full overflow-hidden rounded-2xl">
+                <img :src="mediaUrl(small[1].images[0])" :alt="small[1].name" loading="lazy" class="card-zoom-img size-full object-cover" />
+              </div>
               <div class="pt-3">
                 <h3 class="text-base font-bold leading-snug">{{ small[1].name }}</h3>
                 <p class="mt-1 text-base font-extrabold text-primary tabular">start from {{ formatShort(small[1].price_min) }} / pcs</p>
               </div>
             </RouterLink>
 
-            <div class="flex flex-col justify-between rounded-3xl bg-accent p-5 md:p-6" :class="{ 'lg:col-span-2': !small[1] }">
+            <div v-reveal="160" class="card-lift flex flex-col justify-between rounded-3xl bg-accent p-5 md:p-6" :class="{ 'lg:col-span-2': !small[1] }">
               <div>
                 <p class="eyebrow text-primary-deep">[ 04 / Custom lab ]</p>
                 <h3 class="mt-2 text-2xl font-bold leading-tight">Punya ide liar di luar katalog?</h3>
                 <p class="mt-2 text-sm leading-relaxed text-ink/85">Plakat, medali, souvenir event, atau pajangan custom sesuai desainmu.</p>
               </div>
-              <RouterLink to="/custom" class="btn btn-primary mt-5 w-full">Ajukan Ide Custom →</RouterLink>
+              <RouterLink to="/custom" class="btn btn-primary mt-5 w-full">Ajukan Ide Custom <span class="arrow-shift" aria-hidden="true">→</span></RouterLink>
             </div>
           </div>
         </div>
@@ -204,11 +214,13 @@ const values = ['Creative', 'Industrial', 'Playful', 'Experimental', 'Approachab
     <!-- PILLARS & PIPELINE (03) -->
     <section id="tentang" class="bg-[color-mix(in_srgb,var(--ink)_4%,var(--surface))] py-12 md:py-20">
       <div class="mx-auto max-w-[1200px] px-5 md:px-8">
-        <span class="eyebrow inline-block rounded bg-primary px-2.5 py-1 text-highlight">[ 03 · Layanan &amp; alur kerja ]</span>
-        <h2 class="mt-3 text-3xl font-bold md:text-4xl">Tiga Pilar Produksi Cynest</h2>
+        <div v-reveal>
+          <span class="eyebrow inline-block rounded bg-primary px-2.5 py-1 text-highlight">[ 03 · Layanan &amp; alur kerja ]</span>
+          <h2 class="mt-3 text-3xl font-bold md:text-4xl">Tiga Pilar Produksi Cynest</h2>
+        </div>
 
         <div class="mt-6 grid gap-3.5 md:mt-8 md:grid-cols-3 md:gap-4">
-          <article v-for="p in pillars" :key="p.no" class="flex flex-col rounded-3xl p-5 md:p-6" :class="p.cls">
+          <article v-for="(p, idx) in pillars" :key="p.no" v-reveal="idx * 70" class="card-lift flex flex-col rounded-3xl p-5 md:p-6" :class="p.cls">
             <div class="flex items-center justify-between gap-3">
               <p class="eyebrow opacity-75">{{ p.no }} / {{ p.tag }}</p>
               <span class="grid size-7 shrink-0 place-items-center rounded-lg" :class="p.dotWrap" aria-hidden="true">
@@ -221,10 +233,10 @@ const values = ['Creative', 'Industrial', 'Playful', 'Experimental', 'Approachab
           </article>
         </div>
 
-        <div class="mt-4 rounded-3xl border border-ink/10 bg-card p-5 md:p-8">
+        <div v-reveal="100" class="mt-4 rounded-3xl border border-ink/10 bg-card p-5 md:p-8">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <p class="eyebrow text-primary">[ Alur pemesanan · 3–7 hari kerja ]</p>
-            <RouterLink to="/custom" class="btn btn-primary hidden md:inline-flex">Mulai Konsultasi Custom →</RouterLink>
+            <RouterLink to="/custom" class="btn btn-primary hidden md:inline-flex">Mulai Konsultasi Custom <span class="arrow-shift" aria-hidden="true">→</span></RouterLink>
           </div>
           <ol class="mt-5 grid grid-cols-2 gap-4 md:mt-6 md:grid-cols-4 md:gap-6">
             <li v-for="(s, i) in steps" :key="s[0]">
@@ -236,34 +248,40 @@ const values = ['Creative', 'Industrial', 'Playful', 'Experimental', 'Approachab
               <p class="mt-1 hidden text-sm text-muted md:block">{{ s[1] }}</p>
             </li>
           </ol>
-          <RouterLink to="/custom" class="btn btn-primary mt-5 w-full md:hidden">Mulai Konsultasi Custom →</RouterLink>
+          <RouterLink to="/custom" class="btn btn-primary mt-5 w-full md:hidden">Mulai Konsultasi Custom <span class="arrow-shift" aria-hidden="true">→</span></RouterLink>
         </div>
       </div>
     </section>
 
     <!-- WORKSHOP (04) -->
     <section class="mx-auto max-w-[1200px] px-5 py-12 md:px-8 md:py-20">
-      <p class="eyebrow text-primary">[ 04 · Inside the workshop ]</p>
-      <h2 class="mt-2 text-3xl font-bold md:text-4xl">A Little Space, A Lot of Ideas.</h2>
-      <p class="mt-2 max-w-2xl text-sm text-muted md:text-base">Dikerjakan langsung di workshop {{ settings.address }} — bisa ambil di tempat atau kirim ke seluruh Indonesia.</p>
+      <div v-reveal>
+        <p class="eyebrow text-primary">[ 04 · Inside the workshop ]</p>
+        <h2 class="mt-2 text-3xl font-bold md:text-4xl">A Little Space, A Lot of Ideas.</h2>
+        <p class="mt-2 max-w-2xl text-sm text-muted md:text-base">Dikerjakan langsung di workshop {{ settings.address }} — bisa ambil di tempat atau kirim ke seluruh Indonesia.</p>
+      </div>
 
       <div class="mt-6 grid grid-cols-2 gap-3 md:mt-8 md:grid-cols-3 md:gap-4">
         <figure
           v-for="(f, i) in workshopFigs"
           :key="f[0]"
+          v-reveal="i * 70"
+          class="group"
           :class="i === 0 ? 'col-span-2 md:col-span-1' : ''"
         >
-          <img :src="f[0]" :alt="f[1]" loading="lazy" width="600" height="450" class="w-full rounded-2xl object-cover" :class="i === 0 ? 'aspect-[16/10] md:aspect-[4/3]' : 'aspect-[4/3]'" />
+          <div class="overflow-hidden rounded-2xl">
+            <img :src="f[0]" :alt="f[1]" loading="lazy" width="600" height="450" class="card-zoom-img w-full object-cover" :class="i === 0 ? 'aspect-[16/10] md:aspect-[4/3]' : 'aspect-[4/3]'" />
+          </div>
           <figcaption class="eyebrow mt-2 text-muted">{{ f[1] }}</figcaption>
         </figure>
       </div>
 
-      <RouterLink to="/custom" class="btn btn-primary mt-6 w-full md:hidden">Mulai Pesan Custom →</RouterLink>
-      <div class="mt-7 hidden items-center justify-between gap-4 md:flex">
+      <RouterLink to="/custom" class="btn btn-primary mt-6 w-full md:hidden">Mulai Pesan Custom <span class="arrow-shift" aria-hidden="true">→</span></RouterLink>
+      <div v-reveal="80" class="mt-7 hidden items-center justify-between gap-4 md:flex">
         <ul class="flex flex-wrap gap-2">
           <li v-for="v in values" :key="v" class="eyebrow rounded-full bg-ink/[0.06] px-3.5 py-1.5 text-primary">{{ v }}</li>
         </ul>
-        <RouterLink to="/custom" class="btn btn-primary shrink-0">Mulai Pesan Custom →</RouterLink>
+        <RouterLink to="/custom" class="btn btn-primary shrink-0">Mulai Pesan Custom <span class="arrow-shift" aria-hidden="true">→</span></RouterLink>
       </div>
     </section>
   </div>

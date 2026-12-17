@@ -7,6 +7,7 @@ import { confirmDialog } from '@/composables/useConfirm'
 import type { OrderDetail, ProductionStatus } from '@shared/types'
 import { useCatalog } from '@/composables/useCatalog'
 import { formatEstimate, formatRupiah as formatRp } from '@/lib/format'
+import { closeDialog, openDialog } from '@/lib/motion'
 import { orderRepository } from '@/repositories/orderRepository'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import Skeleton from '@/components/ui/Skeleton.vue'
@@ -142,7 +143,11 @@ function openPayModal() {
   payAmount.value = rem > 0 ? Math.round(rem / 2) : 50000
   payCat.value = order.value.paid_amount > 0 ? 'Pelunasan Order' : 'DP Order'
   payDesc.value = `${payCat.value} — ${order.value.customer_name}`
-  payDlg.value?.showModal()
+  openDialog(payDlg.value)
+}
+
+function closePayModal() {
+  void closeDialog(payDlg.value)
 }
 
 async function submitPayment() {
@@ -160,7 +165,7 @@ async function submitPayment() {
       transaction_date: payDate.value,
       description: payDesc.value,
     })
-    payDlg.value?.close()
+    await closeDialog(payDlg.value)
     await load()
   } catch (e) {
     payErr.value = e instanceof Error ? e.message : 'Gagal mencatat pembayaran'
@@ -341,11 +346,11 @@ const remaining = computed(() => {
     </template>
 
     <!-- Modal Catat DP / Lunas -->
-    <dialog ref="payDlg" aria-labelledby="pay-modal-title" class="m-auto w-full max-w-md rounded-3xl border border-ink/10 bg-card p-0 text-ink" @close="payDlg?.close()" @click.self="payDlg?.close()">
+    <dialog ref="payDlg" aria-labelledby="pay-modal-title" class="m-auto w-full max-w-md rounded-3xl border border-ink/10 bg-card p-0 text-ink" @cancel.prevent="closePayModal" @click.self="closePayModal">
       <div class="p-6">
         <div class="flex items-center justify-between border-b border-ink/10 pb-3">
         <h2 id="pay-modal-title" class="text-xl font-extrabold">Catat Pembayaran Order</h2>
-        <button type="button" class="grid size-10 place-items-center rounded-full bg-surface" aria-label="Tutup" @click="payDlg?.close()">
+        <button type="button" class="grid size-10 place-items-center rounded-full bg-surface" aria-label="Tutup" @click="closePayModal">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2L12 12M12 2L2 12"/></svg>
         </button>
       </div>

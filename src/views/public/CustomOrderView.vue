@@ -104,7 +104,8 @@ async function submitBrief() {
 <template>
   <div class="mx-auto max-w-[1200px] px-5 py-10 md:px-8 md:py-14">
     <!-- Konfirmasi Custom Order (PUB-D5 / PUB-M5) -->
-    <section v-if="confirmed" class="mx-auto max-w-xl rounded-3xl border-2 border-ink bg-card p-6 md:p-8">
+    <Transition name="ui-swap" mode="out-in">
+      <section v-if="confirmed" key="confirmed" class="mx-auto max-w-xl rounded-3xl border-2 border-ink bg-card p-6 md:p-8">
       <div class="text-center">
         <span class="tag-label">[ Order tercatat di studio ]</span>
         <h1 class="mt-4 text-3xl font-extrabold">Brief Custom {{ confirmed.orderCode }} Masuk Studio</h1>
@@ -121,8 +122,8 @@ async function submitBrief() {
     </section>
 
     <!-- Form Custom Order (PUB-D4 / PUB-M4) -->
-    <div v-else class="grid items-start gap-6 lg:grid-cols-[0.95fr_1.25fr] lg:gap-8">
-      <div>
+    <div v-else key="custom-form" class="grid items-start gap-6 lg:grid-cols-[0.95fr_1.25fr] lg:gap-8">
+      <div class="hero-card-float">
         <span class="eyebrow tab-shape inline-block bg-primary px-4 py-2 text-highlight">Custom lab · Cynest Studio</span>
         <div class="rounded-b-[1.75rem] rounded-tr-[1.75rem] bg-primary p-6 text-white md:p-8">
           <h1 class="text-3xl font-extrabold md:text-4xl">From idea to thing.</h1>
@@ -145,7 +146,7 @@ async function submitBrief() {
         </div>
       </div>
 
-      <form class="rounded-3xl border-2 border-ink bg-card p-6 md:p-8" @submit.prevent="submitBrief">
+      <form class="hero-stagger rounded-3xl border-2 border-ink bg-card p-6 md:p-8" style="--stagger: 1" @submit.prevent="submitBrief">
         <span class="tag-label">[ Brief pesanan custom ]</span>
         <h2 class="mt-3 text-2xl font-extrabold">Ceritakan Ide Custom-mu</h2>
         <input v-model="website" type="text" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
@@ -223,6 +224,7 @@ async function submitBrief() {
           <p class="text-center text-xs text-muted">Brief tersimpan otomatis ke antrean studio lalu langsung terhubung ke WhatsApp.</p>
         </div>
       </form>
-    </div>
+      </div>
+    </Transition>
   </div>
 </template>

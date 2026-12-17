@@ -18,9 +18,11 @@ const ig = () => `https://instagram.com/${settings.value.instagram}`
 
 <template>
   <div class="flex min-h-dvh flex-col">
-    <div v-if="!online" role="status" class="bg-ink px-4 py-2 text-center text-sm text-white">
-      Kamu sedang offline — menampilkan katalog tersimpan.
-    </div>
+    <Transition name="ui-fade">
+      <div v-if="!online" role="status" class="bg-ink px-4 py-2 text-center text-sm text-white">
+        Kamu sedang offline — menampilkan katalog tersimpan.
+      </div>
+    </Transition>
 
     <header class="safe-top sticky top-0 z-40 border-b border-ink/10 bg-surface/95 backdrop-blur">
       <div class="mx-auto grid max-w-[1200px] grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 py-2.5 md:px-8 md:py-3">
@@ -56,9 +58,10 @@ const ig = () => `https://instagram.com/${settings.value.instagram}`
     </header>
 
     <!-- Mobile Nav Drawer (PUB-M-NAV) -->
-    <div v-if="menu" class="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Menu navigasi">
-      <div class="absolute inset-0 bg-ink/50 backdrop-blur-[2px]" @click="menu = false"></div>
-      <aside class="safe-top safe-bottom relative flex h-dvh w-[300px] max-w-[85vw] flex-col bg-surface p-5 shadow-2xl">
+    <Transition name="ui-drawer" :duration="260">
+      <div v-if="menu" class="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Menu navigasi">
+        <div class="drawer-backdrop absolute inset-0 bg-ink/50 backdrop-blur-[2px]" @click="menu = false"></div>
+        <aside class="drawer-panel safe-top safe-bottom relative flex h-dvh w-[300px] max-w-[85vw] flex-col bg-surface p-5 shadow-2xl">
         <div class="flex items-center justify-between border-b border-ink/10 pb-4">
           <img src="/brand/cynest-logo-pine.svg" alt="Cynest" class="h-14 w-auto" />
           <button
@@ -111,7 +114,8 @@ const ig = () => `https://instagram.com/${settings.value.instagram}`
           <p class="mt-3 text-center text-xs text-muted">{{ settings.address }} · @{{ settings.instagram }}</p>
         </div>
       </aside>
-    </div>
+      </div>
+    </Transition>
 
     <main class="flex-1"><RouterView /></main>
 

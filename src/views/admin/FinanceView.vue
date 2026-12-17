@@ -4,6 +4,7 @@ import { onMounted, ref, watch } from 'vue'
 import { usePaymentMethods } from '@/composables/usePaymentMethods'
 import type { FinanceSummary, Transaction } from '@shared/types'
 import { formatRupiah as formatRp } from '@/lib/format'
+import { closeDialog, openDialog } from '@/lib/motion'
 import { transactionRepository } from '@/repositories/transactionRepository'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import Skeleton from '@/components/ui/Skeleton.vue'
@@ -56,7 +57,11 @@ function openModal(kind: 'income' | 'expense' = 'expense') {
   txAmount.value = ''
   txDesc.value = ''
   txErr.value = ''
-  txDlg.value?.showModal()
+  openDialog(txDlg.value)
+}
+
+function closeTxModal() {
+  void closeDialog(txDlg.value)
 }
 
 async function submitTx() {
@@ -75,7 +80,7 @@ async function submitTx() {
       transaction_date: txDate.value,
       description: txDesc.value.trim(),
     })
-    txDlg.value?.close()
+    await closeDialog(txDlg.value)
     await load()
   } catch (e) {
     txErr.value = e instanceof Error ? e.message : 'Gagal menyimpan transaksi'
@@ -160,11 +165,11 @@ async function removeTx(id: string) {
     </section>
 
     <!-- Modal Catat Transaksi (ADM-05B) -->
-    <dialog ref="txDlg" aria-labelledby="tx-modal-title" class="m-auto w-full max-w-md rounded-3xl border border-ink/10 bg-card p-0 text-ink" @close="txDlg?.close()" @click.self="txDlg?.close()">
+    <dialog ref="txDlg" aria-labelledby="tx-modal-title" class="m-auto w-full max-w-md rounded-3xl border border-ink/10 bg-card p-0 text-ink" @cancel.prevent="closeTxModal" @click.self="closeTxModal">
       <div class="p-6">
         <div class="flex items-center justify-between border-b border-ink/10 pb-3">
         <h2 id="tx-modal-title" class="text-xl font-extrabold">Catat Transaksi Studio</h2>
-        <button type="button" class="grid size-10 place-items-center rounded-full bg-surface" aria-label="Tutup" @click="txDlg?.close()">
+        <button type="button" class="grid size-10 place-items-center rounded-full bg-surface" aria-label="Tutup" @click="closeTxModal">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2L12 12M12 2L2 12"/></svg>
         </button>
       </div>

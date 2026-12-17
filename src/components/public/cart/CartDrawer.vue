@@ -5,6 +5,7 @@ import { useCart } from '@/composables/useCart'
 import { useCatalog } from '@/composables/useCatalog'
 import { api, mediaUrl } from '@/lib/api'
 import { formatEstimate } from '@/lib/format'
+import { closeDialog, openDialog } from '@/lib/motion'
 
 const cart = useCart()
 const router = useRouter()
@@ -32,8 +33,8 @@ const confirmed = ref<{
 
 watch(cart.open, async (v) => {
   await nextTick()
-  if (v && !dlg.value?.open) dlg.value?.showModal()
-  if (!v && dlg.value?.open) dlg.value.close()
+  if (v) openDialog(dlg.value)
+  else await closeDialog(dlg.value)
 })
 
 function close() {
@@ -138,8 +139,9 @@ function toCustom() {
   <dialog
     ref="dlg"
     aria-labelledby="cart-drawer-title"
-    class="m-0 ml-auto h-dvh max-h-none w-full max-w-[34rem] bg-card p-0 text-ink"
-    @close="close"
+    class="dialog-sheet m-0 ml-auto h-dvh max-h-none w-full max-w-[34rem] bg-card p-0 text-ink"
+    @cancel.prevent="close"
+    @close="() => { if (cart.open.value) close() }"
     @click="(e) => e.target === dlg && close()"
   >
     <div class="safe-top safe-bottom flex h-dvh flex-col">
@@ -158,103 +160,107 @@ function toCustom() {
       </header>
 
       <!-- Konfirmasi Order (PUB-D5 / PUB-M5) -->
-      <div v-if="confirmed" class="flex flex-1 flex-col justify-between overflow-y-auto p-5">
-        <div class="space-y-4">
-          <p class="text-sm text-muted">
-            Order tersimpan di antrean studio Cynest. Kirim ringkasan ke WhatsApp untuk ACC desain &amp; DP.
-          </p>
-          <div class="rounded-2xl border border-ink/10 bg-surface p-4">
-            <p class="eyebrow text-primary">Preview pesan WhatsApp otomatis</p>
-            <pre class="mt-2 whitespace-pre-wrap font-sans text-sm leading-relaxed text-ink">{{ confirmed.waMessage }}</pre>
+      <Transition name="ui-swap" mode="out-in">
+        <div v-if="confirmed" key="confirmed" class="flex flex-1 flex-col justify-between overflow-y-auto p-5">
+          <div class="space-y-4">
+            <p class="text-sm text-muted">
+              Order tersimpan di antrean studio Cynest. Kirim ringkasan ke WhatsApp untuk ACC desain &amp; DP.
+            </p>
+            <div class="rounded-2xl border border-ink/10 bg-surface p-4">
+              <p class="eyebrow text-primary">Preview pesan WhatsApp otomatis</p>
+              <pre class="mt-2 whitespace-pre-wrap font-sans text-sm leading-relaxed text-ink">{{ confirmed.waMessage }}</pre>
+            </div>
+          </div>
+          <div class="mt-6 space-y-2.5">
+            <a :href="waLink" target="_blank" rel="noopener noreferrer" class="btn btn-primary w-full !min-h-12">Konfirmasi WhatsApp →</a>
+            <button type="button" class="btn btn-outline w-full" @click="close">← Kembali ke Katalog</button>
           </div>
         </div>
-        <div class="mt-6 space-y-2.5">
-          <a :href="waLink" target="_blank" rel="noopener noreferrer" class="btn btn-primary w-full !min-h-12">Konfirmasi WhatsApp →</a>
-          <button type="button" class="btn btn-outline w-full" @click="close">← Kembali ke Katalog</button>
-        </div>
-      </div>
 
-      <!-- Keranjang & Form Data Pemesan -->
-      <template v-else>
-        <div class="flex-1 space-y-3 overflow-y-auto p-5">
-          <p v-if="!cart.items.value.length" class="rounded-2xl bg-surface p-6 text-center text-muted">
-            Keranjang masih kosong. Buka katalog, pilih karya, lalu tambahkan ke keranjang.
-          </p>
-          <article v-for="(it, i) in cart.items.value" :key="it.productId + it.notes" class="flex items-center gap-3 rounded-2xl border border-ink/10 bg-surface p-3">
-            <img v-if="it.image" :src="mediaUrl(it.image)" :alt="it.name" class="size-16 shrink-0 rounded-xl object-cover sm:size-20" />
-            <div class="min-w-0 flex-1">
-              <h2 class="truncate font-sans text-sm font-bold sm:text-base">{{ it.name }}</h2>
-              <p v-if="it.notes" class="truncate text-xs text-muted sm:text-sm">{{ it.notes }}</p>
-              <div class="mt-2 flex items-center justify-between gap-1.5 sm:gap-2">
-                <span class="whitespace-nowrap text-xs font-bold text-primary tabular sm:order-2 sm:text-sm">Est. {{ formatEstimate(it.priceMin * it.quantity, (it.priceMax ?? it.priceMin) * it.quantity) }}</span>
-                <div class="flex shrink-0 items-center rounded-full border border-ink/15 bg-card sm:order-1">
-                  <button type="button" class="size-8 text-sm font-bold sm:size-9" aria-label="Kurangi" @click="cart.setQty(i, it.quantity - 1)">−</button>
-                  <span class="w-7 text-center text-xs font-bold tabular sm:w-8 sm:text-sm">{{ it.quantity }}</span>
-                  <button type="button" class="size-8 text-sm font-bold sm:size-9" aria-label="Tambah" @click="cart.setQty(i, it.quantity + 1)">+</button>
+        <!-- Keranjang & Form Data Pemesan -->
+        <div v-else key="cart-form" class="flex min-h-0 flex-1 flex-col">
+          <div class="flex-1 space-y-3 overflow-y-auto p-5">
+            <p v-if="!cart.items.value.length" class="rounded-2xl bg-surface p-6 text-center text-muted">
+              Keranjang masih kosong. Buka katalog, pilih karya, lalu tambahkan ke keranjang.
+            </p>
+            <TransitionGroup v-else name="ui-list" tag="div" class="space-y-3">
+              <article v-for="(it, i) in cart.items.value" :key="it.productId + it.notes" class="flex items-center gap-3 rounded-2xl border border-ink/10 bg-surface p-3">
+                <img v-if="it.image" :src="mediaUrl(it.image)" :alt="it.name" class="size-16 shrink-0 rounded-xl object-cover sm:size-20" />
+                <div class="min-w-0 flex-1">
+                  <h2 class="truncate font-sans text-sm font-bold sm:text-base">{{ it.name }}</h2>
+                  <p v-if="it.notes" class="truncate text-xs text-muted sm:text-sm">{{ it.notes }}</p>
+                  <div class="mt-2 flex items-center justify-between gap-1.5 sm:gap-2">
+                    <span class="whitespace-nowrap text-xs font-bold text-primary tabular sm:order-2 sm:text-sm">Est. {{ formatEstimate(it.priceMin * it.quantity, (it.priceMax ?? it.priceMin) * it.quantity) }}</span>
+                    <div class="flex shrink-0 items-center rounded-full border border-ink/15 bg-card sm:order-1">
+                      <button type="button" class="size-8 text-sm font-bold sm:size-9" aria-label="Kurangi" @click="cart.setQty(i, it.quantity - 1)">−</button>
+                      <span class="w-7 text-center text-xs font-bold tabular sm:w-8 sm:text-sm">{{ it.quantity }}</span>
+                      <button type="button" class="size-8 text-sm font-bold sm:size-9" aria-label="Tambah" @click="cart.setQty(i, it.quantity + 1)">+</button>
+                    </div>
+                    <button type="button" class="min-h-8 shrink-0 rounded-full bg-red-100 px-2.5 text-xs font-semibold text-red-700 sm:order-3 sm:min-h-9 sm:px-3" @click="cart.remove(i)">Hapus</button>
+                  </div>
                 </div>
-                <button type="button" class="min-h-8 shrink-0 rounded-full bg-red-100 px-2.5 text-xs font-semibold text-red-700 sm:order-3 sm:min-h-9 sm:px-3" @click="cart.remove(i)">Hapus</button>
+              </article>
+            </TransitionGroup>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" class="btn !min-h-10 !rounded-xl border border-dashed border-ink/25 bg-surface !text-xs text-primary" @click="close">+ Katalog Lain</button>
+              <button type="button" class="btn !min-h-10 !rounded-xl bg-ink/[0.06] !text-xs text-primary" @click="toCustom">+ Custom Bebas →</button>
+            </div>
+          </div>
+
+          <form v-if="cart.items.value.length" class="border-t border-ink/10 bg-surface p-5" @submit.prevent="submitOrder">
+            <p class="eyebrow text-primary">Data pemesan (antrean studio)</p>
+            <input v-model="website" type="text" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+            <div class="mt-3 grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="cart-name" class="block text-xs font-semibold text-muted">Nama / Instansi *</label>
+                <input id="cart-name" v-model="customerName" type="text" required autocomplete="name" class="input mt-1 !min-h-10 !bg-card !text-sm" placeholder="Rani Kusuma" />
+              </div>
+              <div>
+                <label for="cart-wa" class="block text-xs font-semibold text-muted">No. WhatsApp *</label>
+                <input id="cart-wa" v-model="customerWa" type="tel" required autocomplete="tel" class="input mt-1 !min-h-10 !bg-card !text-sm" placeholder="0812-3456-7890" />
+              </div>
+              <div>
+                <label for="cart-dl" class="block text-xs font-semibold text-muted">Target Deadline</label>
+                <input id="cart-dl" v-model="deadlineDate" type="date" class="input mt-1 !min-h-10 !bg-card !text-sm" />
+              </div>
+              <div>
+                <label for="cart-ref" class="block text-xs font-semibold text-muted">Referensi Desain</label>
+                <label for="cart-ref" class="input mt-1 flex !min-h-10 cursor-pointer items-center justify-center !border-accent !bg-card !text-xs font-bold text-primary">
+                  <input id="cart-ref" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" @change="onPickFile" />
+                  {{ uploading ? 'Mengupload…' : refName ? `✓ ${refName}` : '+ Upload File' }}
+                </label>
               </div>
             </div>
-          </article>
+            <div class="mt-2.5">
+              <label for="cart-addr" class="block text-xs font-semibold text-muted">Alamat Pengiriman (Opsional)</label>
+              <input id="cart-addr" v-model="customerAddress" type="text" autocomplete="street-address" class="input mt-1 !min-h-10 !bg-card !text-sm" placeholder="Jalan, Kecamatan, Kota, Kode Pos (atau kosongkan jika ambil di studio)" />
+            </div>
+            <div class="mt-2.5">
+              <label for="cart-notes" class="block text-xs font-semibold text-muted">Catatan Tambahan (Opsional)</label>
+              <input id="cart-notes" v-model="notes" type="text" class="input mt-1 !min-h-10 !bg-card !text-sm" placeholder="Misal: Pisah per kelas / kirim J&T Cargo" />
+            </div>
 
-          <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" class="btn !min-h-10 !rounded-xl border border-dashed border-ink/25 bg-surface !text-xs text-primary" @click="close">+ Katalog Lain</button>
-            <button type="button" class="btn !min-h-10 !rounded-xl bg-ink/[0.06] !text-xs text-primary" @click="toCustom">+ Custom Bebas →</button>
-          </div>
+            <p v-if="settings.operational_status === 'TUTUP'" role="alert" class="mt-2.5 rounded-xl bg-red-100 p-2.5 text-xs font-semibold text-red-800">
+              Studio sedang tutup sementara — pengiriman pesanan baru dinonaktifkan.
+            </p>
+            <p v-else-if="settings.operational_status === 'FULL SLOT'" role="status" class="mt-2.5 rounded-xl bg-amber-100 p-2.5 text-xs font-semibold text-amber-900">
+              Slot produksi sedang penuh — estimasi pengerjaan menyesuaikan antrean berikutnya.
+            </p>
+
+            <p v-if="err" role="alert" class="mt-2 text-xs font-semibold text-danger">{{ err }}</p>
+
+            <div class="mt-3 flex items-baseline justify-between border-t border-ink/10 pt-3">
+              <p class="text-xs font-semibold text-muted">Total {{ cart.count.value }} Item ({{ cart.totalQty.value }} pcs)</p>
+              <p class="font-display text-lg font-bold text-primary tabular">Est. {{ est }}</p>
+            </div>
+            <p class="mt-0.5 text-[11px] text-muted">*Harga final &amp; ongkir dikonfirmasi via WA setelah ACC desain.</p>
+            <button type="submit" :disabled="submitting || uploading || settings.operational_status === 'TUTUP'" class="btn btn-primary mt-3 w-full !min-h-12">
+              {{ settings.operational_status === 'TUTUP' ? 'Studio Sedang Tutup' : submitting ? 'Menyimpan Pesanan…' : 'Kirim Pesanan & Lanjut WA →' }}
+            </button>
+          </form>
         </div>
-
-        <form v-if="cart.items.value.length" class="border-t border-ink/10 bg-surface p-5" @submit.prevent="submitOrder">
-          <p class="eyebrow text-primary">Data pemesan (antrean studio)</p>
-          <input v-model="website" type="text" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
-          <div class="mt-3 grid grid-cols-2 gap-2.5">
-            <div>
-              <label for="cart-name" class="block text-xs font-semibold text-muted">Nama / Instansi *</label>
-              <input id="cart-name" v-model="customerName" type="text" required autocomplete="name" class="input mt-1 !min-h-10 !bg-card !text-sm" placeholder="Rani Kusuma" />
-            </div>
-            <div>
-              <label for="cart-wa" class="block text-xs font-semibold text-muted">No. WhatsApp *</label>
-              <input id="cart-wa" v-model="customerWa" type="tel" required autocomplete="tel" class="input mt-1 !min-h-10 !bg-card !text-sm" placeholder="0812-3456-7890" />
-            </div>
-            <div>
-              <label for="cart-dl" class="block text-xs font-semibold text-muted">Target Deadline</label>
-              <input id="cart-dl" v-model="deadlineDate" type="date" class="input mt-1 !min-h-10 !bg-card !text-sm" />
-            </div>
-            <div>
-              <label for="cart-ref" class="block text-xs font-semibold text-muted">Referensi Desain</label>
-              <label for="cart-ref" class="input mt-1 flex !min-h-10 cursor-pointer items-center justify-center !border-accent !bg-card !text-xs font-bold text-primary">
-                <input id="cart-ref" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" @change="onPickFile" />
-                {{ uploading ? 'Mengupload…' : refName ? `✓ ${refName}` : '+ Upload File' }}
-              </label>
-            </div>
-          </div>
-          <div class="mt-2.5">
-            <label for="cart-addr" class="block text-xs font-semibold text-muted">Alamat Pengiriman (Opsional)</label>
-            <input id="cart-addr" v-model="customerAddress" type="text" autocomplete="street-address" class="input mt-1 !min-h-10 !bg-card !text-sm" placeholder="Jalan, Kecamatan, Kota, Kode Pos (atau kosongkan jika ambil di studio)" />
-          </div>
-          <div class="mt-2.5">
-            <label for="cart-notes" class="block text-xs font-semibold text-muted">Catatan Tambahan (Opsional)</label>
-            <input id="cart-notes" v-model="notes" type="text" class="input mt-1 !min-h-10 !bg-card !text-sm" placeholder="Misal: Pisah per kelas / kirim J&T Cargo" />
-          </div>
-
-          <p v-if="settings.operational_status === 'TUTUP'" role="alert" class="mt-2.5 rounded-xl bg-red-100 p-2.5 text-xs font-semibold text-red-800">
-            Studio sedang tutup sementara — pengiriman pesanan baru dinonaktifkan.
-          </p>
-          <p v-else-if="settings.operational_status === 'FULL SLOT'" role="status" class="mt-2.5 rounded-xl bg-amber-100 p-2.5 text-xs font-semibold text-amber-900">
-            Slot produksi sedang penuh — estimasi pengerjaan menyesuaikan antrean berikutnya.
-          </p>
-
-          <p v-if="err" role="alert" class="mt-2 text-xs font-semibold text-danger">{{ err }}</p>
-
-          <div class="mt-3 flex items-baseline justify-between border-t border-ink/10 pt-3">
-            <p class="text-xs font-semibold text-muted">Total {{ cart.count.value }} Item ({{ cart.totalQty.value }} pcs)</p>
-            <p class="font-display text-lg font-bold text-primary tabular">Est. {{ est }}</p>
-          </div>
-          <p class="mt-0.5 text-[11px] text-muted">*Harga final &amp; ongkir dikonfirmasi via WA setelah ACC desain.</p>
-          <button type="submit" :disabled="submitting || uploading || settings.operational_status === 'TUTUP'" class="btn btn-primary mt-3 w-full !min-h-12">
-            {{ settings.operational_status === 'TUTUP' ? 'Studio Sedang Tutup' : submitting ? 'Menyimpan Pesanan…' : 'Kirim Pesanan & Lanjut WA →' }}
-          </button>
-        </form>
-      </template>
+      </Transition>
     </div>
   </dialog>
 </template>

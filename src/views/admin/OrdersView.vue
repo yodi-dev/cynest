@@ -4,6 +4,7 @@ import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import type { Order, Product } from '@shared/types'
 import { formatRupiah } from '@/lib/format'
+import { closeDialog, openDialog } from '@/lib/motion'
 import { loadAdminCatalog } from '@/repositories/adminCatalogRepository'
 import { orderRepository } from '@/repositories/orderRepository'
 import EmptyState from '@/components/ui/EmptyState.vue'
@@ -108,12 +109,12 @@ function setQuickFilter(st: string, pay = '') {
 function openManual() {
   manualErr.value = ''
   modalOpen.value = true
-  dlg.value?.showModal()
+  openDialog(dlg.value)
 }
 
 function closeManual() {
   modalOpen.value = false
-  dlg.value?.close()
+  void closeDialog(dlg.value)
 }
 
 async function submitManual() {
@@ -279,7 +280,7 @@ const activeQuick = computed(() => `${statusFilter.value}|${paymentFilter.value}
     </div>
 
     <!-- Modal + Order Manual -->
-    <dialog ref="dlg" aria-labelledby="manual-order-title" class="m-auto w-[calc(100%-1.5rem)] max-w-2xl rounded-3xl border border-ink/10 bg-card p-0 text-ink" @close="closeManual" @click.self="closeManual">
+    <dialog ref="dlg" aria-labelledby="manual-order-title" class="m-auto w-[calc(100%-1.5rem)] max-w-2xl rounded-3xl border border-ink/10 bg-card p-0 text-ink" @cancel.prevent="closeManual" @close="modalOpen = false" @click.self="closeManual">
       <div class="p-6">
         <div class="flex items-center justify-between border-b border-ink/10 pb-3">
         <h2 id="manual-order-title" class="text-xl font-extrabold">Tambah Order Manual</h2>

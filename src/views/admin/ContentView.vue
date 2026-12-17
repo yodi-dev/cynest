@@ -87,8 +87,12 @@ async function save() {
       </button>
     </header>
 
-    <p v-if="msg" role="status" class="rounded-xl bg-emerald-100 px-4 py-2.5 text-sm font-semibold text-emerald-900">{{ msg }}</p>
-    <p v-if="err" role="alert" class="rounded-xl bg-red-100 px-4 py-2.5 text-sm font-semibold text-red-800">{{ err }}</p>
+    <Transition name="ui-pop">
+      <p v-if="msg" role="status" class="rounded-xl bg-emerald-100 px-4 py-2.5 text-sm font-semibold text-emerald-900">{{ msg }}</p>
+    </Transition>
+    <Transition name="ui-pop">
+      <p v-if="err" role="alert" class="rounded-xl bg-red-100 px-4 py-2.5 text-sm font-semibold text-red-800">{{ err }}</p>
+    </Transition>
 
     <div class="grid items-start gap-5 lg:grid-cols-[1fr_1.15fr]">
       <!-- Kolom Kiri: Status & Teks Beranda -->
