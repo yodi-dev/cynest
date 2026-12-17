@@ -160,8 +160,9 @@ async function removeTx(id: string) {
     </section>
 
     <!-- Modal Catat Transaksi (ADM-05B) -->
-    <dialog ref="txDlg" aria-labelledby="tx-modal-title" class="m-auto w-full max-w-md rounded-3xl border border-ink/10 bg-card p-6 text-ink" @close="txDlg?.close()">
-      <div class="flex items-center justify-between border-b border-ink/10 pb-3">
+    <dialog ref="txDlg" aria-labelledby="tx-modal-title" class="m-auto w-full max-w-md rounded-3xl border border-ink/10 bg-card p-0 text-ink" @close="txDlg?.close()" @click.self="txDlg?.close()">
+      <div class="p-6">
+        <div class="flex items-center justify-between border-b border-ink/10 pb-3">
         <h2 id="tx-modal-title" class="text-xl font-extrabold">Catat Transaksi Studio</h2>
         <button type="button" class="grid size-10 place-items-center rounded-full bg-surface" aria-label="Tutup" @click="txDlg?.close()">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2L12 12M12 2L2 12"/></svg>
@@ -215,6 +216,7 @@ async function removeTx(id: string) {
           {{ savingTx ? 'Menyimpan…' : 'Simpan ke Buku Kas →' }}
         </button>
       </form>
+      </div>
     </dialog>
   </div>
 </template>

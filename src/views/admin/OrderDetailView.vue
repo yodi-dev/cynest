@@ -341,8 +341,9 @@ const remaining = computed(() => {
     </template>
 
     <!-- Modal Catat DP / Lunas -->
-    <dialog ref="payDlg" aria-labelledby="pay-modal-title" class="m-auto w-full max-w-md rounded-3xl border border-ink/10 bg-card p-6 text-ink" @close="payDlg?.close()">
-      <div class="flex items-center justify-between border-b border-ink/10 pb-3">
+    <dialog ref="payDlg" aria-labelledby="pay-modal-title" class="m-auto w-full max-w-md rounded-3xl border border-ink/10 bg-card p-0 text-ink" @close="payDlg?.close()" @click.self="payDlg?.close()">
+      <div class="p-6">
+        <div class="flex items-center justify-between border-b border-ink/10 pb-3">
         <h2 id="pay-modal-title" class="text-xl font-extrabold">Catat Pembayaran Order</h2>
         <button type="button" class="grid size-10 place-items-center rounded-full bg-surface" aria-label="Tutup" @click="payDlg?.close()">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2L12 12M12 2L2 12"/></svg>
@@ -381,6 +382,7 @@ const remaining = computed(() => {
           {{ savingPay ? 'Menyimpan…' : 'Simpan ke Buku Kas & Sinkronkan →' }}
         </button>
       </form>
+      </div>
     </dialog>
   </div>
 </template>

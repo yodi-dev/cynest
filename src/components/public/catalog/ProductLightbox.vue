@@ -72,7 +72,7 @@ onBeforeUnmount(() => {
 
 <template>
   <dialog ref="dlg" aria-label="Detail produk" class="m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto bg-ink/75 p-0 text-ink backdrop-blur-[2px]" @cancel.prevent="emit('close')" @click="onBackdrop">
-    <div class="safe-top safe-bottom mx-auto flex min-h-dvh max-w-[1260px] flex-col justify-center px-2 py-2 md:px-6 md:py-5">
+    <div class="safe-top safe-bottom mx-auto flex min-h-dvh max-w-[1260px] flex-col justify-center px-2 py-2 md:px-6 md:py-5" @click.self="emit('close')">
       <div class="flex flex-col overflow-hidden rounded-[1.75rem] border border-ink/15 bg-surface shadow-2xl">
         <!-- Top Bar inside cream modal/sheet (PUB-D3 & PUB-M3) -->
         <header class="flex items-center justify-between gap-2 border-b border-ink/10 px-4 py-3 md:px-6 md:py-3.5">

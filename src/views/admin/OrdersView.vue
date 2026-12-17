@@ -279,8 +279,9 @@ const activeQuick = computed(() => `${statusFilter.value}|${paymentFilter.value}
     </div>
 
     <!-- Modal + Order Manual -->
-    <dialog ref="dlg" aria-labelledby="manual-order-title" class="m-auto w-[calc(100%-1.5rem)] max-w-2xl rounded-3xl border border-ink/10 bg-card p-6 text-ink" @close="closeManual">
-      <div class="flex items-center justify-between border-b border-ink/10 pb-3">
+    <dialog ref="dlg" aria-labelledby="manual-order-title" class="m-auto w-[calc(100%-1.5rem)] max-w-2xl rounded-3xl border border-ink/10 bg-card p-0 text-ink" @close="closeManual" @click.self="closeManual">
+      <div class="p-6">
+        <div class="flex items-center justify-between border-b border-ink/10 pb-3">
         <h2 id="manual-order-title" class="text-xl font-extrabold">Tambah Order Manual</h2>
         <button type="button" class="grid size-10 place-items-center rounded-full bg-surface" aria-label="Tutup" @click="closeManual">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2L12 12M12 2L2 12"/></svg>
@@ -367,6 +368,7 @@ const activeQuick = computed(() => `${statusFilter.value}|${paymentFilter.value}
           <button type="submit" :disabled="savingManual" class="btn btn-primary !min-h-10">{{ savingManual ? 'Menyimpan…' : 'Simpan Order' }}</button>
         </div>
       </form>
+      </div>
     </dialog>
   </div>
 </template>

@@ -109,7 +109,7 @@ async function del() {
 </script>
 
 <template>
-  <dialog ref="dlg" aria-label="Editor produk" class="m-0 ml-auto h-dvh max-h-none w-full max-w-2xl bg-surface p-0 text-ink" @cancel.prevent="emit('close')">
+  <dialog ref="dlg" aria-label="Editor produk" class="m-0 ml-auto h-dvh max-h-none w-full max-w-2xl bg-surface p-0 text-ink" @cancel.prevent="emit('close')" @click.self="emit('close')">
     <form class="safe-top safe-bottom flex h-dvh flex-col" @submit.prevent="submit">
       <header class="flex items-center justify-between border-b border-ink/10 bg-card p-5">
         <h2 class="text-xl font-bold">{{ p ? 'Edit Produk' : 'Tambah Produk Baru' }}</h2>
