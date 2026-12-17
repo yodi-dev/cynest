@@ -12,6 +12,7 @@ export const router = createRouter({
         { path: '', name: 'home', component: () => import('@/views/public/HomeView.vue') },
         { path: 'katalog/:slug?', name: 'catalog', component: () => import('@/views/public/CatalogView.vue') },
         { path: 'custom', name: 'custom', component: () => import('@/views/public/CustomOrderView.vue') },
+        { path: 'tentang', name: 'about', component: () => import('@/views/public/AboutView.vue') },
       ],
     },
     { path: '/admin/login', name: 'admin-login', component: () => import('@/views/admin/LoginView.vue'), meta: { admin: true } },

@@ -48,7 +48,7 @@ const ig = () => `https://instagram.com/${settings.value.instagram}`
         </RouterLink>
 
         <nav class="flex items-center justify-end gap-5 text-[0.95rem]" aria-label="Sekunder">
-          <RouterLink to="/#tentang" class="hidden py-3 text-muted hover:text-primary md:block">Tentang Studio</RouterLink>
+          <RouterLink to="/tentang" class="hidden py-3 text-muted hover:text-primary md:block" active-class="font-bold !text-primary">Tentang Studio</RouterLink>
           <a :href="wa()" target="_blank" rel="noopener noreferrer" class="py-2 font-bold text-primary">
             <span class="md:hidden">WA ↗</span>
             <span class="hidden md:inline">WhatsApp ↗</span>
@@ -98,6 +98,14 @@ const ig = () => `https://instagram.com/${settings.value.instagram}`
             @click="menu = false"
           >
             Custom Order
+          </RouterLink>
+          <RouterLink
+            to="/tentang"
+            class="flex min-h-12 items-center rounded-2xl px-4 font-semibold transition-colors"
+            :class="route.name === 'about' ? 'bg-primary text-highlight' : 'border border-ink/10 bg-card text-ink'"
+            @click="menu = false"
+          >
+            Tentang Studio
           </RouterLink>
           <button
             type="button"

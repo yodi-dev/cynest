@@ -324,6 +324,12 @@ dialog[open]:not([data-closing])::backdrop {
   .ui-drawer-leave-to .drawer-panel {
     opacity: 0;
   }
+  .marquee-bento-wrap {
+    overflow-x: auto;
+  }
+  .marquee-bento-clone {
+    display: none;
+  }
 }
 
 /* Tahap 2 (P3): Editorial & Spatial Motion (Web Publik) */
@@ -346,8 +352,14 @@ dialog[open]:not([data-closing])::backdrop {
   .marquee-track {
     animation: marquee 36s linear infinite;
   }
+  .marquee-bento-track {
+    animation: marquee 48s linear infinite;
+    will-change: transform;
+  }
   .marquee-wrap:hover .marquee-track,
-  .marquee-wrap:focus-within .marquee-track {
+  .marquee-wrap:focus-within .marquee-track,
+  .marquee-wrap:hover .marquee-bento-track,
+  .marquee-wrap:focus-within .marquee-bento-track {
     animation-play-state: paused;
   }
   [data-reveal="pending"] {
