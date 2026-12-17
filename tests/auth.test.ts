@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hashPassword, signSession, verifyPassword, verifySession } from '../server/lib/auth'
+import { hashPassword, signSession, validatePasswordChange, verifyPassword, verifySession } from '../server/lib/auth'
 
 describe('auth PBKDF2 & HMAC session', () => {
   it('hashes and verifies password correctly', async () => {
@@ -20,5 +20,13 @@ describe('auth PBKDF2 & HMAC session', () => {
     expect(await verifySession('wrong-secret', token, now + 1_000)).toBe(false)
     expect(await verifySession(secret, token + 'x', now + 1_000)).toBe(false)
     expect(await verifySession(secret, undefined, now)).toBe(false)
+  })
+
+  it('validates password change rules', () => {
+    expect(validatePasswordChange('', 'baru12345', 'baru12345')?.field).toBe('current_password')
+    expect(validatePasswordChange('lama1234', 'pendek', 'pendek')?.field).toBe('new_password')
+    expect(validatePasswordChange('lama1234', 'baru12345', 'beda12345')?.field).toBe('confirm_password')
+    expect(validatePasswordChange('lama12345', 'lama12345', 'lama12345')?.field).toBe('new_password')
+    expect(validatePasswordChange('lama12345', 'baru12345', 'baru12345')).toBeNull()
   })
 })

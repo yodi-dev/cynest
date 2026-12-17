@@ -5,10 +5,21 @@ import { RouterLink } from 'vue-router'
 import { useHead } from '@unhead/vue'
 import { useCatalog } from '@/composables/useCatalog'
 import { api } from '@/lib/api'
+import { SITE_NAME, SITE_URL, absoluteUrl } from '@/lib/seo'
 
 useHead({
   title: 'Custom Order — Cynest Creative Studio',
-  meta: [{ name: 'description', content: 'Ajukan ide custom: gantungan kunci, plakat, medali, dan souvenir. Simpan brief otomatis lalu konsultasi via WhatsApp.' }],
+  link: [{ rel: 'canonical', href: `${SITE_URL}/custom` }],
+  meta: [
+    { name: 'description', content: 'Ajukan ide custom: gantungan kunci, plakat, medali, dan souvenir. Simpan brief otomatis lalu konsultasi via WhatsApp.' },
+    { property: 'og:title', content: 'Custom Order — Cynest Creative Studio' },
+    { property: 'og:description', content: 'Ajukan ide custom: gantungan kunci, plakat, medali, dan souvenir. Simpan brief otomatis lalu konsultasi via WhatsApp.' },
+    { property: 'og:image', content: absoluteUrl('/img/plakat-wisuda.webp') },
+    { property: 'og:url', content: `${SITE_URL}/custom` },
+    { property: 'og:site_name', content: SITE_NAME },
+    { property: 'og:type', content: 'website' },
+    { name: 'twitter:card', content: 'summary_large_image' },
+  ],
 })
 
 const { settings } = useCatalog()

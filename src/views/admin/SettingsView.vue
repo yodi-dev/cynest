@@ -18,6 +18,12 @@ const msg = ref('')
 const err = ref('')
 const cache = ref({ products: 0, categories: 0 })
 
+const pwForm = ref({ current_password: '', new_password: '', confirm_password: '' })
+const showPw = ref(false)
+const pwSaving = ref(false)
+const pwMsg = ref('')
+const pwErr = ref('')
+
 onMounted(async () => {
   try {
     form.value = await api.get<StudioSettings>('/api/admin/settings')
@@ -46,6 +52,33 @@ async function save() {
     err.value = e instanceof ApiError ? e.message : 'Gagal menyimpan (periksa koneksi)'
   } finally {
     saving.value = false
+  }
+}
+
+async function changePassword() {
+  pwMsg.value = ''
+  pwErr.value = ''
+  if (pwForm.value.new_password.length < 8) {
+    pwErr.value = 'Sandi baru minimal 8 karakter.'
+    return
+  }
+  if (pwForm.value.confirm_password !== pwForm.value.new_password) {
+    pwErr.value = 'Konfirmasi sandi baru tidak cocok.'
+    return
+  }
+  if (pwForm.value.new_password === pwForm.value.current_password) {
+    pwErr.value = 'Sandi baru tidak boleh sama dengan sandi lama.'
+    return
+  }
+  pwSaving.value = true
+  try {
+    await api.post('/api/admin/change-password', pwForm.value)
+    pwMsg.value = 'Sandi admin berhasil diperbarui.'
+    pwForm.value = { current_password: '', new_password: '', confirm_password: '' }
+  } catch (e) {
+    pwErr.value = e instanceof ApiError ? e.message : 'Gagal mengubah sandi (periksa koneksi)'
+  } finally {
+    pwSaving.value = false
   }
 }
 
@@ -121,6 +154,32 @@ async function out() {
             </button>
           </div>
         </section>
+
+        <form class="space-y-3 rounded-3xl border border-ink/10 bg-card p-5 md:p-6" @submit.prevent="changePassword">
+          <h2 class="text-lg font-extrabold">Ganti Sandi Admin</h2>
+          <p class="text-xs text-muted">Perubahan sandi langsung berlaku di D1 untuk login berikutnya.</p>
+          <label class="block">
+            <span class="text-xs font-semibold text-muted">Sandi Lama</span>
+            <input v-model="pwForm.current_password" :type="showPw ? 'text' : 'password'" class="input mt-1" autocomplete="current-password" required />
+          </label>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <label class="block">
+              <span class="text-xs font-semibold text-muted">Sandi Baru (min. 8 karakter)</span>
+              <input v-model="pwForm.new_password" :type="showPw ? 'text' : 'password'" class="input mt-1" autocomplete="new-password" minlength="8" maxlength="128" required />
+            </label>
+            <label class="block">
+              <span class="text-xs font-semibold text-muted">Konfirmasi Sandi Baru</span>
+              <input v-model="pwForm.confirm_password" :type="showPw ? 'text' : 'password'" class="input mt-1" autocomplete="new-password" minlength="8" maxlength="128" required />
+            </label>
+          </div>
+          <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-muted">
+            <input v-model="showPw" type="checkbox" class="size-4 accent-primary" />
+            Tampilkan sandi
+          </label>
+          <p v-if="pwMsg" role="status" class="rounded-xl bg-emerald-100 p-3 text-sm font-semibold text-emerald-900">{{ pwMsg }}</p>
+          <p v-if="pwErr" role="alert" class="rounded-xl bg-red-100 p-3 text-sm font-semibold text-red-800">{{ pwErr }}</p>
+          <button class="btn btn-primary w-full !min-h-11 !rounded-xl" :disabled="pwSaving">{{ pwSaving ? 'Menyimpan…' : 'Simpan Sandi Baru' }}</button>
+        </form>
 
         <section class="rounded-3xl border border-ink/10 bg-card p-5 md:p-6">
           <h2 class="text-lg font-extrabold">Status PWA &amp; Keamanan</h2>

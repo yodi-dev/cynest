@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import { useHead } from '@unhead/vue'
 import { useCatalog } from '@/composables/useCatalog'
 import { mediaUrl } from '@/lib/api'
+import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL, absoluteUrl } from '@/lib/seo'
 import { formatPriceRange, formatShort } from '@/lib/format'
 import Skeleton from '@/components/ui/Skeleton.vue'
 
@@ -11,12 +12,17 @@ const { settings, products, categories, loading } = useCatalog()
 
 useHead({
   title: 'Cynest Creative Studio — Creative ideas. Tangible creations.',
+  link: [{ rel: 'canonical', href: `${SITE_URL}/` }],
   meta: [
     { name: 'description', content: 'Gantungan kunci akrilik & kayu, frame foto, plakat wisuda, dan custom merchandise dari Wanayasa, Banjarnegara.' },
-    { property: 'og:title', content: 'Cynest Creative Studio' },
+    { property: 'og:title', content: SITE_NAME },
     { property: 'og:description', content: 'Creative ideas. Tangible creations. Custom produk laser, akrilik & kayu.' },
-    { property: 'og:image', content: '/img/hero-workshop.webp' },
+    { property: 'og:image', content: computed(() => (settings.value.workshop_photos.hero ? absoluteUrl(mediaUrl(settings.value.workshop_photos.hero)) : DEFAULT_OG_IMAGE)) },
+    { property: 'og:url', content: `${SITE_URL}/` },
+    { property: 'og:site_name', content: SITE_NAME },
+    { property: 'og:locale', content: 'id_ID' },
     { property: 'og:type', content: 'website' },
+    { name: 'twitter:card', content: 'summary_large_image' },
   ],
 })
 

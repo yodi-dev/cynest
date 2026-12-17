@@ -78,3 +78,26 @@ export async function verifySession(secret: string, token: string | undefined, n
     return false
   }
 }
+
+export function validatePasswordChange(
+  currentPassword: string,
+  newPassword: string,
+  confirmPassword?: string,
+): { field: string; message: string } | null {
+  if (!currentPassword) {
+    return { field: 'current_password', message: 'Sandi lama wajib diisi' }
+  }
+  if (!newPassword || newPassword.length < 8) {
+    return { field: 'new_password', message: 'Sandi baru minimal 8 karakter' }
+  }
+  if (newPassword.length > 128) {
+    return { field: 'new_password', message: 'Sandi baru maksimal 128 karakter' }
+  }
+  if (confirmPassword !== undefined && confirmPassword !== newPassword) {
+    return { field: 'confirm_password', message: 'Konfirmasi sandi baru tidak cocok' }
+  }
+  if (newPassword === currentPassword) {
+    return { field: 'new_password', message: 'Sandi baru tidak boleh sama dengan sandi lama' }
+  }
+  return null
+}

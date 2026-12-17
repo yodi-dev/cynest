@@ -109,7 +109,9 @@ export function toTransaction(r: Record<string, unknown>): Transaction {
 }
 
 export async function loadSettings(db: D1Database): Promise<StudioSettings> {
-  const { results } = await db.prepare('SELECT key, value FROM studio_settings').all<{ key: string; value: string }>()
+  const { results } = await db
+    .prepare("SELECT key, value FROM studio_settings WHERE key != 'admin_password_hash'")
+    .all<{ key: string; value: string }>()
   const map: Record<string, string> = {}
   for (const r of results) map[r.key] = r.value
   let workshop_photos: WorkshopPhotos = { ...DEFAULT_SETTINGS.workshop_photos }

@@ -98,11 +98,11 @@ Tidak ada *override* stack; seluruh komponen mengikuti *Default Tech Stack* agar
 - [ ] **Audit Keamanan:** Proteksi penuh endpoint `/api/admin/*`, sanitasi input (anti-XSS), *rate limiting* pada form publik, batas ukuran & tipe file upload R2, serta nol *hardcoded secret*.
 - [ ] **Optimasi Performa:** Kompresi/konversi gambar ke WebP sebelum upload, *lazy loading*, *code-splitting* rute, dan target skor hijau Lighthouse.
 
-### Fase 6: SEO Teknis & Analitik — `[WAJIB — Khusus Halaman Publik]`
-- [ ] Halaman Publik: HTML semantik (satu `<h1>` per halaman, atribut `alt`), `<title>`, `<meta name="description">`, dan **Open Graph** (`og:title`, `og:description`, `og:image`).
-- [ ] Siapkan `robots.txt` dan `sitemap.xml` (mengecualikan `/admin/*`).
-- [ ] Halaman Dashboard (`/admin/*`): **`[SKIP]` SEO** dan wajib pasang meta `noindex, nofollow`.
-- [ ] Pasang **Cloudflare Web Analytics** (gratis & ringan).
+### Fase 6: SEO Teknis & Analitik — `[WAJIB — SELESAI]`
+- [x] Halaman Publik (`https://cynest.my.id`): HTML semantik (satu `<h1>` per halaman, atribut `alt`), `<title>`, `<meta name="description">`, `<link rel="canonical">`, JSON-LD `LocalBusiness`, dan **Open Graph** URL absolut (`og:title`, `og:description`, `og:image`, `og:url`).
+- [x] Siapkan `robots.txt` dan `sitemap.xml` (mengecualikan `/admin/*` dan `/api/*`).
+- [x] Halaman Dashboard (`/admin/*`): **`[SKIP]` SEO** — meta `noindex, nofollow` di `App.vue` + header `X-Robots-Tag: noindex, nofollow` di `public/_headers`.
+- [x] Pasang **Cloudflare Web Analytics** (gratis & ringan — aktif otomatis di `https://cynest.my.id`).
 
 ### Fase 7: Deployment Cloudflare & Smoke Test — `[WAJIB]`
 - [ ] Hubungkan repositori Git ke **Cloudflare Pages** untuk *auto-deploy* (CI/CD).
@@ -114,6 +114,6 @@ Tidak ada *override* stack; seluruh komponen mengikuti *Default Tech Stack* agar
 
 ## 5. Status & Langkah Selanjutnya
 
-> **Status Saat Ini (`v0.2.0`):** **Fase 1 – Fase 4 selesai.** Seluruh web publik (6 kategori segmen, lightbox, keranjang multi-item, custom order → WhatsApp) dan dashboard iPad PWA (ringkasan, order, katalog, keuangan, konten, pengaturan) sudah selaras dengan prototipe Figcraft serta lolos `npm run build` dan `npm test`.
+> **Status Saat Ini (`v0.5.0`):** **Fase 1 – Fase 4 & Fase 6 selesai.** Domain produksi `https://cynest.my.id` sudah aktif beserta SEO teknis (`robots.txt`, `sitemap.xml`, `_headers` `X-Robots-Tag`, Open Graph, canonical, JSON-LD, Cloudflare Web Analytics) dan fitur **Ganti Sandi Admin** di Pengaturan Studio.
 
-Langkah berikutnya adalah **Fase 5** (QA end-to-end, uji PWA & mode offline iPad/mobile, audit keamanan, serta optimasi performa Lighthouse) dan **Fase 6** (`robots.txt`, `sitemap.xml`, `noindex` `/admin/*`, serta Cloudflare Web Analytics) sebelum deployment produksi di **Fase 7**.
+Langkah berikutnya adalah melanjutkan **Fase 5** (QA end-to-end, uji PWA & mode offline iPad/mobile, audit keamanan, performa Lighthouse) serta **Fase 7** (Smoke Test menyeluruh di domain produksi `https://cynest.my.id`).

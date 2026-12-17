@@ -5,6 +5,7 @@ import { useHead } from '@unhead/vue'
 import { useCatalog } from '@/composables/useCatalog'
 import { useCart } from '@/composables/useCart'
 import { mediaUrl } from '@/lib/api'
+import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL, absoluteUrl } from '@/lib/seo'
 import { formatEstimate, formatShort } from '@/lib/format'
 import ProductLightbox from '@/components/public/catalog/ProductLightbox.vue'
 import Skeleton from '@/components/ui/Skeleton.vue'
@@ -40,10 +41,16 @@ const siblings = computed(() => (openProduct.value ? products.value.filter((p) =
 
 useHead({
   title: computed(() => (openProduct.value ? `${openProduct.value.name} — Cynest Creative Studio` : 'Katalog Produk — Cynest Creative Studio')),
+  link: [{ rel: 'canonical', href: computed(() => (openProduct.value ? `${SITE_URL}/katalog/${openProduct.value.slug}` : `${SITE_URL}/katalog`)) }],
   meta: [
     { name: 'description', content: computed(() => openProduct.value?.summary || 'Katalog gantungan kunci, frame foto, plakat wisuda & souvenir custom dari Cynest Creative Studio.') },
     { property: 'og:title', content: computed(() => openProduct.value?.name ?? 'Katalog Cynest Creative Studio') },
-    { property: 'og:image', content: computed(() => (openProduct.value?.images[0] ? mediaUrl(openProduct.value.images[0]) : '/img/hero-workshop.webp')) },
+    { property: 'og:description', content: computed(() => openProduct.value?.summary || 'Katalog gantungan kunci, frame foto, plakat wisuda & souvenir custom dari Cynest Creative Studio.') },
+    { property: 'og:image', content: computed(() => (openProduct.value?.images[0] ? absoluteUrl(mediaUrl(openProduct.value.images[0])) : DEFAULT_OG_IMAGE)) },
+    { property: 'og:url', content: computed(() => (openProduct.value ? `${SITE_URL}/katalog/${openProduct.value.slug}` : `${SITE_URL}/katalog`)) },
+    { property: 'og:site_name', content: SITE_NAME },
+    { property: 'og:type', content: computed(() => (openProduct.value ? 'product' : 'website')) },
+    { name: 'twitter:card', content: 'summary_large_image' },
   ],
 })
 
