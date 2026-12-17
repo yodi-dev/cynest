@@ -114,6 +114,6 @@ Tidak ada *override* stack; seluruh komponen mengikuti *Default Tech Stack* agar
 
 ## 5. Status & Langkah Selanjutnya
 
-> **Status Saat Ini (`v0.6.0`):** **Fase 1 – Fase 4 & Fase 6 selesai.** Domain `https://cynest.my.id` sudah aktif beserta SEO teknis, fitur **Ganti Sandi Admin**, perbaikan *outside-click* modal & IndexedDB `SettingsView`, serta sistem **Motion & Micro-Interactions** menyeluruh (dialog/sheet transitions, drawer, GPU switch, cart bump, hero stagger, hover lift & `v-reveal`).
+> **Status Saat Ini (`v0.7.0`):** **Fase 1 – Fase 4 & Fase 6 selesai.** Domain `https://cynest.my.id` sudah aktif beserta SEO teknis, fitur **Ganti Sandi Admin**, perbaikan *outside-click* modal & IndexedDB `SettingsView`, sistem **Motion & Micro-Interactions** menyeluruh, serta halaman khusus **Tentang Studio** (`/tentang`) dengan banner video animasi *full-bleed* dan marquee foto katalog aktif berbentuk *bento grid*.
 
 Langkah berikutnya adalah melanjutkan **Fase 5** (QA end-to-end, uji PWA & mode offline iPad/mobile, audit keamanan, performa Lighthouse) serta **Fase 7** (Smoke Test menyeluruh di domain produksi `https://cynest.my.id`).
