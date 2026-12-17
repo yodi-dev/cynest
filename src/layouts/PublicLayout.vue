@@ -148,7 +148,7 @@ const ig = () => `https://instagram.com/${settings.value.instagram}`
 
         <div class="mt-8 flex flex-col items-center gap-1.5 border-t border-white/15 pt-5 text-center text-xs text-white/75 md:mt-10 md:flex-row md:justify-between md:text-left md:text-sm">
           <span>© {{ new Date().getFullYear() }} {{ settings.studio_name }}. All rights reserved.</span>
-          <span>Crafted with <span aria-label="cinta" class="text-red-400">♥</span> by <a href="https://awanbeo.com" target="_blank" rel="noopener noreferrer" class="font-bold text-highlight underline underline-offset-2">awanbeo ↗</a></span>
+          <span>Crafted with <span aria-label="cinta" class="text-red-400">♥</span> by <a href="https://awanbeo.my.id" target="_blank" rel="noopener noreferrer" class="font-bold text-highlight underline underline-offset-2">awanbeo ↗</a></span>
         </div>
       </div>
     </footer>
