@@ -79,7 +79,7 @@ function printDoc() {
 <template>
   <div class="min-h-dvh bg-surface pb-12 print:bg-white print:pb-0">
     <!-- Toolbar Non-Print -->
-    <header class="print:hidden sticky top-0 z-20 border-b border-ink/10 bg-card/95 px-4 py-3 backdrop-blur">
+    <header class="print:hidden sticky top-0 z-20 border-b border-ink/10 bg-card/95 px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-3 backdrop-blur">
       <div class="mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2">
           <RouterLink :to="`/admin/order/${route.params.id}`" class="btn btn-outline !min-h-10 !rounded-xl !px-3.5 !text-xs">← Kembali ke Order</RouterLink>
@@ -110,42 +110,44 @@ function printDoc() {
 
         <div v-if="docType === 'invoice'" class="mt-3 space-y-3">
           <div class="grid gap-3 sm:grid-cols-3">
-            <label class="block text-xs font-semibold text-muted">No. Invoice<input v-model="invoiceNo" class="input mt-1 !min-h-9 !text-xs font-bold" /></label>
-            <label class="block text-xs font-semibold text-muted">Tanggal Invoice<input v-model="invoiceDate" class="input mt-1 !min-h-9 !text-xs" /></label>
-            <label class="block text-xs font-semibold text-muted">Ongkir (Rp · 0 = Free)<NumberInput v-model="shippingCost" min="0" class="input mt-1 !min-h-9 !text-xs font-bold tabular" /></label>
+            <label class="block text-xs font-semibold text-muted">No. Invoice<input v-model="invoiceNo" class="input mt-1 !min-h-9 text-base font-bold md:text-xs" /></label>
+            <label class="block text-xs font-semibold text-muted">Tanggal Invoice<input v-model="invoiceDate" class="input mt-1 !min-h-9 text-base md:text-xs" /></label>
+            <label class="block text-xs font-semibold text-muted">Ongkir (Rp · 0 = Free)<NumberInput v-model="shippingCost" min="0" class="input mt-1 !min-h-9 text-base font-bold tabular md:text-xs" /></label>
           </div>
           <div class="space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-ink">Baris Item Invoice</span>
               <button type="button" class="btn btn-outline !min-h-8 !rounded-lg !px-3 !text-xs" @click="addLine">+ Tambah Baris</button>
             </div>
-            <div v-for="(l, idx) in lines" :key="idx" class="grid grid-cols-[1fr_110px_70px_auto] gap-2">
-              <input v-model="l.name" class="input !min-h-9 !text-xs" placeholder="Nama item" />
-              <NumberInput v-model="l.price" min="0" class="input !min-h-9 !text-xs tabular" placeholder="Harga" />
-              <NumberInput v-model="l.qty" min="1" class="input !min-h-9 !text-xs tabular" placeholder="Qty" />
+            <div v-for="(l, idx) in lines" :key="idx" class="grid grid-cols-[1fr_76px_auto] gap-2 sm:grid-cols-[1fr_110px_70px_auto]">
+              <input v-model="l.name" class="input col-span-3 !min-h-9 text-base sm:col-span-1 md:text-xs" placeholder="Nama item" />
+              <NumberInput v-model="l.price" min="0" class="input !min-h-9 text-base tabular md:text-xs" placeholder="Harga" />
+              <NumberInput v-model="l.qty" min="1" class="input !min-h-9 text-base tabular md:text-xs" placeholder="Qty" />
               <button type="button" class="btn btn-danger !min-h-9 !rounded-lg !px-2.5 !text-xs" :disabled="lines.length <= 1" @click="removeLine(idx)">✕</button>
             </div>
           </div>
         </div>
 
         <div v-else class="mt-3 grid gap-3 sm:grid-cols-3">
-          <label class="block text-xs font-semibold text-muted">Origin ID<input v-model="originId" class="input mt-1 !min-h-9 !text-xs font-mono" /></label>
-          <label class="block text-xs font-semibold text-muted">Tanggal Kirim<input v-model="shipDate" class="input mt-1 !min-h-9 !text-xs" /></label>
-          <label class="block text-xs font-semibold text-muted sm:col-span-3">Alamat Pengiriman<textarea v-model="customerAddress" rows="2" class="input mt-1 !text-xs"></textarea></label>
+          <label class="block text-xs font-semibold text-muted">Origin ID<input v-model="originId" class="input mt-1 !min-h-9 font-mono text-base md:text-xs" /></label>
+          <label class="block text-xs font-semibold text-muted">Tanggal Kirim<input v-model="shipDate" class="input mt-1 !min-h-9 text-base md:text-xs" /></label>
+          <label class="block text-xs font-semibold text-muted sm:col-span-3">Alamat Pengiriman<textarea v-model="customerAddress" rows="2" class="input mt-1 text-base md:text-xs"></textarea></label>
         </div>
       </section>
 
-      <InvoiceDocument
-        v-if="docType === 'invoice'"
-        :invoice-no="invoiceNo"
-        :invoice-date="invoiceDate"
-        :customer-name="order.customer_name"
-        :lines="lines"
-        :shipping-cost="shippingCost"
-        :deposit-amount="order.paid_amount"
-        :payment-methods="paymentMethods"
-        :settings="settings"
-      />
+      <div v-if="docType === 'invoice'" class="overflow-x-auto pb-2 print:overflow-visible print:pb-0">
+        <InvoiceDocument
+          class="min-w-[680px] print:min-w-0"
+          :invoice-no="invoiceNo"
+          :invoice-date="invoiceDate"
+          :customer-name="order.customer_name"
+          :lines="lines"
+          :shipping-cost="shippingCost"
+          :deposit-amount="order.paid_amount"
+          :payment-methods="paymentMethods"
+          :settings="settings"
+        />
+      </div>
 
       <ShippingLabelDocument
         v-else

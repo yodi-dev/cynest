@@ -21,6 +21,14 @@ const paymentFilter = ref('')
 const dateFrom = ref('')
 const dateTo = ref('')
 const sort = ref<'newest' | 'oldest' | 'deadline'>('newest')
+const showDateFilter = ref(false)
+const hasDateFilter = computed(() => Boolean(dateFrom.value || dateTo.value))
+
+function clearDates() {
+  dateFrom.value = ''
+  dateTo.value = ''
+  load()
+}
 
 const modalOpen = ref(false)
 const dlg = ref<HTMLDialogElement>()
@@ -180,43 +188,65 @@ const activeQuick = computed(() => `${statusFilter.value}|${paymentFilter.value}
 
 <template>
   <div class="space-y-5">
-    <header class="flex flex-wrap items-center justify-between gap-4">
+    <header class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="text-2xl font-extrabold md:text-3xl">Daftar Order</h1>
         <p class="mt-0.5 text-sm text-muted">{{ orders.length }} order tercatat · Ketuk baris order untuk melihat rincian &amp; kelola pembayaran</p>
       </div>
-      <button type="button" class="btn btn-primary !rounded-xl" @click="openManual">+ Order Manual</button>
+      <button type="button" class="btn btn-primary w-full !min-h-11 !rounded-xl sm:w-auto" @click="openManual">+ Order Manual</button>
     </header>
 
     <!-- Toolbar Filter & Urutkan (Order By) -->
-    <search class="rounded-2xl border border-ink/10 bg-card p-4">
-      <form class="flex flex-wrap items-center justify-between gap-2.5" @submit.prevent="load">
-        <div class="flex flex-1 flex-wrap items-center gap-2">
-          <label class="sr-only" for="ord-search">Cari order</label>
-          <input id="ord-search" v-model="q" type="search" class="input !min-h-10 w-full !rounded-xl !bg-surface sm:w-56" placeholder="Cari nama atau kode…" @input="load" />
-          <label class="sr-only" for="ord-from">Dari tanggal</label>
-          <input id="ord-from" v-model="dateFrom" type="date" aria-label="Dari tanggal" class="input !min-h-10 w-auto !rounded-xl !bg-surface !text-xs" @change="load" />
-          <label class="sr-only" for="ord-to">Sampai tanggal</label>
-          <input id="ord-to" v-model="dateTo" type="date" aria-label="Sampai tanggal" class="input !min-h-10 w-auto !rounded-xl !bg-surface !text-xs" @change="load" />
+    <search class="rounded-2xl border border-ink/10 bg-card p-3.5 sm:p-4">
+      <form class="space-y-2.5" @submit.prevent="load">
+        <div class="flex flex-col gap-2.5 md:flex-row md:items-center md:justify-between">
+          <div class="w-full md:w-64">
+            <label class="sr-only" for="ord-search">Cari order</label>
+            <input id="ord-search" v-model="q" type="search" class="input !min-h-10 w-full !rounded-xl !bg-surface" placeholder="Cari nama atau kode…" @input="load" />
+          </div>
+          <div class="flex items-center gap-2 md:contents">
+            <button
+              type="button"
+              class="min-h-10 shrink-0 rounded-xl border px-3 text-xs font-bold transition-colors md:hidden"
+              :class="showDateFilter || hasDateFilter ? 'border-primary bg-primary/10 text-primary' : 'border-ink/15 bg-surface text-ink'"
+              @click="showDateFilter = !showDateFilter"
+            >
+              {{ hasDateFilter ? 'Tanggal •' : 'Tanggal' }}
+            </button>
+            <div class="flex min-w-0 flex-1 items-center gap-2 md:flex-none">
+              <label for="ord-sort" class="shrink-0 text-xs font-semibold text-muted">Urutkan:</label>
+              <select id="ord-sort" v-model="sort" class="input !min-h-10 min-w-0 flex-1 !rounded-xl !bg-surface text-base font-bold text-primary md:w-auto md:flex-none md:text-xs" @change="load">
+                <option value="newest">Tanggal Terbaru</option>
+                <option value="oldest">Tanggal Terlama</option>
+                <option value="deadline">Deadline Terdekat</option>
+              </select>
+            </div>
+          </div>
         </div>
-        <div class="flex items-center gap-2">
-          <label for="ord-sort" class="text-xs font-semibold text-muted">Urutkan:</label>
-          <select id="ord-sort" v-model="sort" class="input !min-h-10 w-auto !rounded-xl !bg-surface !text-xs font-bold text-primary" @change="load">
-            <option value="newest">Tanggal Terbaru</option>
-            <option value="oldest">Tanggal Terlama</option>
-            <option value="deadline">Deadline Terdekat</option>
-          </select>
+
+        <div class="grid-cols-2 gap-2 pt-0.5 md:grid md:w-auto md:grid-cols-[auto_auto_auto] md:items-end" :class="showDateFilter || hasDateFilter ? 'grid' : 'hidden'">
+          <label class="flex flex-col gap-1 text-[11px] font-semibold text-muted">
+            <span>Dari</span>
+            <input id="ord-from" v-model="dateFrom" type="date" aria-label="Dari tanggal" class="input !min-h-10 w-full !rounded-xl !bg-surface !px-2.5 text-base md:w-auto md:text-xs" @change="load" />
+          </label>
+          <label class="flex flex-col gap-1 text-[11px] font-semibold text-muted">
+            <span>Sampai</span>
+            <input id="ord-to" v-model="dateTo" type="date" aria-label="Sampai tanggal" class="input !min-h-10 w-full !rounded-xl !bg-surface !px-2.5 text-base md:w-auto md:text-xs" @change="load" />
+          </label>
+          <button v-if="hasDateFilter" type="button" class="col-span-2 justify-self-start text-xs font-bold text-primary hover:underline md:col-span-1 md:min-h-10 md:px-2" @click="clearDates">
+            Reset tanggal
+          </button>
         </div>
       </form>
 
-      <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Filter status order">
-        <button type="button" class="chip !min-h-9 !text-xs" :aria-pressed="activeQuick === '|'" @click="setQuickFilter('', '')">Semua</button>
-        <button type="button" class="chip !min-h-9 !text-xs" :aria-pressed="activeQuick === 'baru|'" @click="setQuickFilter('baru', '')">Baru</button>
-        <button type="button" class="chip !min-h-9 !text-xs" :aria-pressed="activeQuick === 'desain_acc|'" @click="setQuickFilter('desain_acc', '')">ACC Desain</button>
-        <button type="button" class="chip !min-h-9 !text-xs" :aria-pressed="activeQuick === 'produksi|'" @click="setQuickFilter('produksi', '')">Produksi</button>
-        <button type="button" class="chip !min-h-9 !text-xs" :aria-pressed="activeQuick === 'selesai|'" @click="setQuickFilter('selesai', '')">Selesai</button>
-        <button type="button" class="chip !min-h-9 !text-xs" :aria-pressed="activeQuick === '|unpaid_or_dp'" @click="setQuickFilter('', 'unpaid_or_dp')">Belum Lunas</button>
-        <button type="button" class="chip !min-h-9 !text-xs" :aria-pressed="activeQuick === 'batal|'" @click="setQuickFilter('batal', '')">Arsip / Batal</button>
+      <div class="mt-3 flex flex-nowrap gap-2 overflow-x-auto scrollbar-none pb-0.5" role="group" aria-label="Filter status order">
+        <button type="button" class="chip shrink-0 !min-h-10 !text-xs" :aria-pressed="activeQuick === '|'" @click="setQuickFilter('', '')">Semua</button>
+        <button type="button" class="chip shrink-0 !min-h-10 !text-xs" :aria-pressed="activeQuick === 'baru|'" @click="setQuickFilter('baru', '')">Baru</button>
+        <button type="button" class="chip shrink-0 !min-h-10 !text-xs" :aria-pressed="activeQuick === 'desain_acc|'" @click="setQuickFilter('desain_acc', '')">ACC Desain</button>
+        <button type="button" class="chip shrink-0 !min-h-10 !text-xs" :aria-pressed="activeQuick === 'produksi|'" @click="setQuickFilter('produksi', '')">Produksi</button>
+        <button type="button" class="chip shrink-0 !min-h-10 !text-xs" :aria-pressed="activeQuick === 'selesai|'" @click="setQuickFilter('selesai', '')">Selesai</button>
+        <button type="button" class="chip shrink-0 !min-h-10 !text-xs" :aria-pressed="activeQuick === '|unpaid_or_dp'" @click="setQuickFilter('', 'unpaid_or_dp')">Belum Lunas</button>
+        <button type="button" class="chip shrink-0 !min-h-10 !text-xs" :aria-pressed="activeQuick === 'batal|'" @click="setQuickFilter('batal', '')">Arsip / Batal</button>
       </div>
     </search>
 
@@ -280,95 +310,97 @@ const activeQuick = computed(() => `${statusFilter.value}|${paymentFilter.value}
     </div>
 
     <!-- Modal + Order Manual -->
-    <dialog ref="dlg" aria-labelledby="manual-order-title" class="m-auto w-[calc(100%-1.5rem)] max-w-2xl rounded-3xl border border-ink/10 bg-card p-0 text-ink" @cancel.prevent="closeManual" @close="modalOpen = false" @click.self="closeManual">
-      <div class="p-6">
-        <div class="flex items-center justify-between border-b border-ink/10 pb-3">
-        <h2 id="manual-order-title" class="text-xl font-extrabold">Tambah Order Manual</h2>
-        <button type="button" class="grid size-10 place-items-center rounded-full bg-surface" aria-label="Tutup" @click="closeManual">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2L12 12M12 2L2 12"/></svg>
-        </button>
-      </div>
-      <form class="mt-4 space-y-4" @submit.prevent="submitManual">
-        <div class="grid gap-3 sm:grid-cols-2">
-          <div>
-            <label for="m-name" class="block text-xs font-semibold text-muted">Nama Pemesan *</label>
-            <input id="m-name" v-model="manual.customer_name" type="text" required class="input mt-1" />
-          </div>
-          <div>
-            <label for="m-wa" class="block text-xs font-semibold text-muted">No. WhatsApp *</label>
-            <input id="m-wa" v-model="manual.customer_whatsapp" type="tel" required class="input mt-1" placeholder="0812..." />
-          </div>
+    <dialog ref="dlg" aria-labelledby="manual-order-title" class="m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-2xl overflow-hidden rounded-3xl border border-ink/10 bg-card p-0 text-ink" @cancel.prevent="closeManual" @close="modalOpen = false" @click.self="closeManual">
+      <div class="flex max-h-[90dvh] flex-col">
+        <div class="flex shrink-0 items-center justify-between border-b border-ink/10 px-5 py-4">
+          <h2 id="manual-order-title" class="text-xl font-extrabold">Tambah Order Manual</h2>
+          <button type="button" class="grid size-10 place-items-center rounded-full bg-surface" aria-label="Tutup" @click="closeManual">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2L12 12M12 2L2 12"/></svg>
+          </button>
         </div>
+        <form class="flex min-h-0 flex-1 flex-col" @submit.prevent="submitManual">
+          <div class="flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-4">
+            <div class="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label for="m-name" class="block text-xs font-semibold text-muted">Nama Pemesan *</label>
+                <input id="m-name" v-model="manual.customer_name" type="text" required class="input mt-1" />
+              </div>
+              <div>
+                <label for="m-wa" class="block text-xs font-semibold text-muted">No. WhatsApp *</label>
+                <input id="m-wa" v-model="manual.customer_whatsapp" type="tel" required class="input mt-1" placeholder="0812..." />
+              </div>
+            </div>
 
-        <!-- Daftar Barang -->
-        <div class="space-y-2.5 rounded-2xl border border-ink/10 bg-surface/60 p-3.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold uppercase tracking-wide text-muted">Daftar Barang ({{ manual.items.length }} · {{ manualTotalQty }} pcs)</span>
-            <button type="button" class="btn btn-outline !min-h-8 !rounded-lg !px-3 !text-xs" @click="addManualItem">+ Tambah Barang</button>
-          </div>
-          <div v-for="(it, idx) in manual.items" :key="idx" class="space-y-2 rounded-xl border border-ink/10 bg-card p-3">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-mono text-[11px] font-bold text-primary">Item #{{ idx + 1 }}</span>
-              <button v-if="manual.items.length > 1" type="button" class="text-xs font-bold text-danger hover:underline" @click="removeManualItem(idx)">Hapus</button>
+            <!-- Daftar Barang -->
+            <div class="space-y-2.5 rounded-2xl border border-ink/10 bg-surface/60 p-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wide text-muted">Daftar Barang ({{ manual.items.length }} · {{ manualTotalQty }} pcs)</span>
+                <button type="button" class="btn btn-outline !min-h-8 !rounded-lg !px-3 !text-xs" @click="addManualItem">+ Tambah Barang</button>
+              </div>
+              <div v-for="(it, idx) in manual.items" :key="idx" class="space-y-2 rounded-xl border border-ink/10 bg-card p-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono text-[11px] font-bold text-primary">Item #{{ idx + 1 }}</span>
+                  <button v-if="manual.items.length > 1" type="button" class="min-h-9 rounded-lg bg-red-50 px-2.5 text-xs font-bold text-danger hover:bg-red-100" @click="removeManualItem(idx)">Hapus</button>
+                </div>
+                <div class="grid gap-2 sm:grid-cols-2">
+                  <div>
+                    <label :for="`m-prod-${idx}`" class="block text-[11px] font-semibold text-muted">Pilih dari Katalog</label>
+                    <select :id="`m-prod-${idx}`" v-model="it.product_id" class="input mt-1 !min-h-9 text-base md:text-xs" @change="onPickProduct(it)">
+                      <option value="">Custom / Tulis Sendiri</option>
+                      <option v-for="p in catalogProducts" :key="p.id" :value="p.id">{{ p.name }} ({{ formatRupiah(p.price_min) }})</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label :for="`m-iname-${idx}`" class="block text-[11px] font-semibold text-muted">Nama Barang *</label>
+                    <input :id="`m-iname-${idx}`" v-model="it.product_name" type="text" required class="input mt-1 !min-h-9 text-base md:text-xs" placeholder="Plakat Kayu / Ganci Akrilik" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 sm:grid-cols-[90px_140px_1fr]">
+                  <div>
+                    <label :for="`m-iqty-${idx}`" class="block text-[11px] font-semibold text-muted">Qty *</label>
+                    <NumberInput :id="`m-iqty-${idx}`" v-model="it.quantity" min="1" class="input mt-1 !min-h-9 text-base tabular md:text-xs" />
+                  </div>
+                  <div>
+                    <label :for="`m-iprice-${idx}`" class="block text-[11px] font-semibold text-muted">Harga Satuan (Rp)</label>
+                    <NumberInput :id="`m-iprice-${idx}`" v-model="it.unit_price" min="0" class="input mt-1 !min-h-9 text-base tabular md:text-xs" placeholder="25.000" />
+                  </div>
+                  <div class="col-span-2 sm:col-span-1">
+                    <label :for="`m-inote-${idx}`" class="block text-[11px] font-semibold text-muted">Catatan Item</label>
+                    <input :id="`m-inote-${idx}`" v-model="it.notes" type="text" class="input mt-1 !min-h-9 text-base md:text-xs" placeholder="Ukuran / warna / finishing" />
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center justify-between pt-1 text-xs font-bold">
+                <span class="text-muted">Subtotal Barang</span>
+                <span class="font-display text-sm text-primary tabular">{{ formatRupiah(manualSubtotal) }}</span>
+              </div>
             </div>
-            <div class="grid gap-2 sm:grid-cols-2">
-              <div>
-                <label :for="`m-prod-${idx}`" class="block text-[11px] font-semibold text-muted">Pilih dari Katalog</label>
-                <select :id="`m-prod-${idx}`" v-model="it.product_id" class="input mt-1 !min-h-9 !text-xs" @change="onPickProduct(it)">
-                  <option value="">Custom / Tulis Sendiri</option>
-                  <option v-for="p in catalogProducts" :key="p.id" :value="p.id">{{ p.name }} ({{ formatRupiah(p.price_min) }})</option>
-                </select>
-              </div>
-              <div>
-                <label :for="`m-iname-${idx}`" class="block text-[11px] font-semibold text-muted">Nama Barang *</label>
-                <input :id="`m-iname-${idx}`" v-model="it.product_name" type="text" required class="input mt-1 !min-h-9 !text-xs" placeholder="Plakat Kayu / Ganci Akrilik" />
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-2 sm:grid-cols-[90px_140px_1fr]">
-              <div>
-                <label :for="`m-iqty-${idx}`" class="block text-[11px] font-semibold text-muted">Qty *</label>
-                <NumberInput :id="`m-iqty-${idx}`" v-model="it.quantity" min="1" class="input mt-1 !min-h-9 !text-xs tabular" />
-              </div>
-              <div>
-                <label :for="`m-iprice-${idx}`" class="block text-[11px] font-semibold text-muted">Harga Satuan (Rp)</label>
-                <NumberInput :id="`m-iprice-${idx}`" v-model="it.unit_price" min="0" class="input mt-1 !min-h-9 !text-xs tabular" placeholder="25.000" />
-              </div>
-              <div class="col-span-2 sm:col-span-1">
-                <label :for="`m-inote-${idx}`" class="block text-[11px] font-semibold text-muted">Catatan Item</label>
-                <input :id="`m-inote-${idx}`" v-model="it.notes" type="text" class="input mt-1 !min-h-9 !text-xs" placeholder="Ukuran / warna / finishing" />
-              </div>
-            </div>
-          </div>
-          <div class="flex items-center justify-between pt-1 text-xs font-bold">
-            <span class="text-muted">Subtotal Barang</span>
-            <span class="font-display text-sm text-primary tabular">{{ formatRupiah(manualSubtotal) }}</span>
-          </div>
-        </div>
 
-        <div>
-          <label for="m-title" class="block text-xs font-semibold text-muted">Judul / Ringkasan Pesanan (opsional)</label>
-          <input id="m-title" v-model="manual.title" type="text" class="input mt-1" placeholder="Otomatis dari daftar barang jika dikosongkan" />
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label for="m-tot" class="block text-xs font-semibold text-muted">Harga Final (Rp, opsional)</label>
-            <NumberInput id="m-tot" v-model="manual.total_amount" min="0" class="input mt-1" :placeholder="manualSubtotal ? String(manualSubtotal) : 'Otomatis dari subtotal'" />
+            <div>
+              <label for="m-title" class="block text-xs font-semibold text-muted">Judul / Ringkasan Pesanan (opsional)</label>
+              <input id="m-title" v-model="manual.title" type="text" class="input mt-1" placeholder="Otomatis dari daftar barang jika dikosongkan" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="m-tot" class="block text-xs font-semibold text-muted">Harga Final (Rp, opsional)</label>
+                <NumberInput id="m-tot" v-model="manual.total_amount" min="0" class="input mt-1" :placeholder="manualSubtotal ? String(manualSubtotal) : 'Otomatis dari subtotal'" />
+              </div>
+              <div>
+                <label for="m-dl" class="block text-xs font-semibold text-muted">Deadline</label>
+                <input id="m-dl" v-model="manual.deadline_date" type="date" class="input mt-1" />
+              </div>
+            </div>
+            <div>
+              <label for="m-notes" class="block text-xs font-semibold text-muted">Catatan Order</label>
+              <textarea id="m-notes" v-model="manual.notes" rows="2" class="input mt-1"></textarea>
+            </div>
+            <p v-if="manualErr" role="alert" class="text-xs font-semibold text-danger">{{ manualErr }}</p>
           </div>
-          <div>
-            <label for="m-dl" class="block text-xs font-semibold text-muted">Deadline</label>
-            <input id="m-dl" v-model="manual.deadline_date" type="date" class="input mt-1" />
+          <div class="flex shrink-0 justify-end gap-2 border-t border-ink/10 bg-card px-5 py-3.5">
+            <button type="button" class="btn btn-outline !min-h-10" @click="closeManual">Batal</button>
+            <button type="submit" :disabled="savingManual" class="btn btn-primary !min-h-10">{{ savingManual ? 'Menyimpan…' : 'Simpan Order' }}</button>
           </div>
-        </div>
-        <div>
-          <label for="m-notes" class="block text-xs font-semibold text-muted">Catatan Order</label>
-          <textarea id="m-notes" v-model="manual.notes" rows="2" class="input mt-1"></textarea>
-        </div>
-        <p v-if="manualErr" role="alert" class="text-xs font-semibold text-danger">{{ manualErr }}</p>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" class="btn btn-outline !min-h-10" @click="closeManual">Batal</button>
-          <button type="submit" :disabled="savingManual" class="btn btn-primary !min-h-10">{{ savingManual ? 'Menyimpan…' : 'Simpan Order' }}</button>
-        </div>
-      </form>
+        </form>
       </div>
     </dialog>
   </div>

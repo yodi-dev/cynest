@@ -115,13 +115,13 @@ async function del() {
 
 <template>
   <dialog ref="dlg" aria-label="Editor produk" class="dialog-sheet m-0 ml-auto h-dvh max-h-none w-full max-w-2xl bg-surface p-0 text-ink" @cancel.prevent="requestClose" @click.self="requestClose">
-    <form class="safe-top safe-bottom flex h-dvh flex-col" @submit.prevent="submit">
-      <header class="flex items-center justify-between border-b border-ink/10 bg-card p-5">
+    <form class="flex h-dvh flex-col" @submit.prevent="submit">
+      <header class="flex items-center justify-between border-b border-ink/10 bg-card px-5 pb-4 pt-[calc(env(safe-area-inset-top)+1.25rem)]">
         <h2 class="text-xl font-bold">{{ p ? 'Edit Produk' : 'Tambah Produk Baru' }}</h2>
         <button type="button" class="grid size-11 place-items-center rounded-full bg-primary/10" aria-label="Tutup" @click="requestClose">✕</button>
       </header>
 
-      <div class="flex-1 space-y-4 overflow-y-auto p-5">
+      <div class="flex-1 space-y-4 overflow-y-auto overscroll-contain p-5">
         <div>
           <p class="mb-2 text-sm font-semibold">Foto ({{ images.length }}/6) — otomatis dikompres ke WebP</p>
           <div class="grid grid-cols-3 gap-2 sm:grid-cols-4">
@@ -167,10 +167,10 @@ async function del() {
         <p v-if="error" role="alert" class="rounded-xl bg-red-50 p-3 text-sm text-danger">{{ error }}</p>
       </div>
 
-      <footer class="flex items-center justify-between gap-3 border-t border-ink/10 bg-card p-4">
+      <footer class="flex items-center justify-between gap-3 border-t border-ink/10 bg-card px-4 pt-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]">
         <button v-if="p" type="button" class="btn btn-danger" :disabled="busy" @click="del">Hapus</button><span v-else></span>
         <div class="flex gap-2">
-          <button type="button" class="btn btn-ghost" @click="emit('close')">Batal</button>
+          <button type="button" class="btn btn-ghost" @click="requestClose()">Batal</button>
           <button class="btn btn-primary" :disabled="busy || uploading">{{ busy ? 'Menyimpan…' : online ? 'Simpan' : 'Simpan (offline)' }}</button>
         </div>
       </footer>

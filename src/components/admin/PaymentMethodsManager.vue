@@ -93,7 +93,7 @@ async function remove(m: PaymentMethod) {
         </label>
       </div>
       <label class="block"><span class="text-xs font-semibold text-muted">Detail rekening / nomor (opsional, tampil di invoice)</span>
-        <textarea v-model="form.account_info" class="input mt-1 bg-card font-mono text-xs" rows="2" maxlength="300" placeholder="Bank Mandiri : 123 000 456&#10;a.n. NAMA PEMILIK"></textarea>
+        <textarea v-model="form.account_info" class="input mt-1 bg-card font-mono text-base md:text-xs" rows="2" maxlength="300" placeholder="Bank Mandiri : 123 000 456&#10;a.n. NAMA PEMILIK"></textarea>
       </label>
       <div class="grid items-end gap-3 sm:grid-cols-2">
         <label class="block"><span class="text-xs font-semibold text-muted">Urutan tampil</span><NumberInput v-model="form.sort_order" class="input mt-1 bg-card" /></label>
@@ -109,16 +109,20 @@ async function remove(m: PaymentMethod) {
     <p v-if="loading" class="mt-4 text-sm text-muted">Memuat…</p>
     <p v-else-if="!methods.length" class="mt-4 rounded-xl bg-surface p-4 text-center text-sm text-muted">Belum ada metode pembayaran.</p>
     <ul v-else class="mt-4 space-y-2">
-      <li v-for="m in methods" :key="m.id" class="flex items-center gap-3 rounded-xl bg-surface px-4 py-3" :class="{ 'opacity-60': !m.is_active }">
+      <li v-for="m in methods" :key="m.id" class="flex flex-col gap-3 rounded-xl bg-surface px-4 py-3 sm:flex-row sm:items-center" :class="{ 'opacity-60': !m.is_active }">
         <div class="min-w-0 flex-1">
           <p class="truncate text-sm font-bold">{{ m.name }} <span class="eyebrow ml-1 rounded-full bg-card px-2 py-0.5 text-muted">{{ PAYMENT_METHOD_LABELS[m.type] }}</span></p>
           <p class="truncate text-xs text-muted">{{ m.account_info ? m.account_info.replace(/\n/g, ' · ') : 'Tanpa detail rekening' }}</p>
         </div>
-        <button type="button" role="switch" :aria-checked="m.is_active" :aria-label="`Aktifkan ${m.name}`" class="relative h-6 w-11 shrink-0 rounded-full transition-colors duration-150" :class="m.is_active ? 'bg-primary' : 'bg-ink/20'" @click="toggle(m)">
-          <span class="absolute left-0.5 top-0.5 size-5 rounded-full bg-white transition-transform duration-150 ease-[var(--ease-out)]" :class="m.is_active ? 'translate-x-5' : 'translate-x-0'"></span>
-        </button>
-        <button type="button" class="text-xs font-bold text-primary hover:underline" @click="edit(m)">Ubah</button>
-        <button type="button" class="text-xs font-bold text-danger hover:underline" @click="remove(m)">Hapus</button>
+        <div class="flex items-center justify-end gap-2 border-t border-ink/10 pt-2.5 sm:border-t-0 sm:pt-0">
+          <button type="button" role="switch" :aria-checked="m.is_active" :aria-label="`Aktifkan ${m.name}`" class="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center" @click="toggle(m)">
+            <span class="relative block h-6 w-11 rounded-full transition-colors duration-150" :class="m.is_active ? 'bg-primary' : 'bg-ink/20'">
+              <span class="absolute left-0.5 top-0.5 size-5 rounded-full bg-white transition-transform duration-150 ease-[var(--ease-out)]" :class="m.is_active ? 'translate-x-5' : 'translate-x-0'"></span>
+            </span>
+          </button>
+          <button type="button" class="min-h-10 rounded-xl border border-ink/15 bg-card px-3.5 text-xs font-bold text-primary hover:bg-card/80" @click="edit(m)">Ubah</button>
+          <button type="button" class="min-h-10 rounded-xl bg-red-100 px-3.5 text-xs font-bold text-red-700 hover:bg-red-200" @click="remove(m)">Hapus</button>
+        </div>
       </li>
     </ul>
   </section>

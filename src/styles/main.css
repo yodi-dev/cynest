@@ -63,6 +63,10 @@
     line-height: 1.1;
   }
   button, a, input, select, textarea { touch-action: manipulation; }
+  html.is-admin, html.is-admin body { overscroll-behavior-y: none; }
+  @media (max-width: 767px) {
+    input.input, select.input, textarea.input { font-size: 16px; }
+  }
   :focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
@@ -96,6 +100,8 @@
     font-weight: 700; font-size: 0.95rem; border: 2px solid transparent;
     transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), opacity var(--dur-fast) ease;
     cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
   }
   .btn:active { transform: scale(0.98); }
   .btn:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -120,6 +126,8 @@
     display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.1rem; border-radius: 999px;
     font-weight: 600; font-size: 0.9rem; cursor: pointer; border: 1.5px solid color-mix(in srgb, var(--ink) 15%, transparent);
     background: var(--surface-card); color: var(--ink);
+    -webkit-user-select: none;
+    user-select: none;
     transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
   }
   .chip:hover { border-color: color-mix(in srgb, var(--ink) 32%, transparent); }

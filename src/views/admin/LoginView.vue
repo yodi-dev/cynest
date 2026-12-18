@@ -7,6 +7,7 @@ import { ApiError } from '@/lib/api'
 const route = useRoute()
 const router = useRouter()
 const password = ref('')
+const showPw = ref(false)
 const busy = ref(false)
 const error = ref('')
 const remember = ref(true)
@@ -28,7 +29,7 @@ async function submit() {
 </script>
 
 <template>
-  <main class="safe-top safe-bottom grid min-h-dvh place-items-center bg-surface px-4 py-8 sm:px-6">
+  <main class="grid min-h-dvh place-items-center bg-surface px-4 pt-[calc(env(safe-area-inset-top)+2rem)] pb-[calc(env(safe-area-inset-bottom)+2rem)] sm:px-6">
     <div class="grid w-full max-w-[820px] overflow-hidden rounded-[20px] border border-ink/[0.08] bg-card md:min-h-[460px] md:grid-cols-[340px_1fr]">
       <!-- Left Pine Panel (ADM-01) -->
       <div class="flex flex-col bg-primary p-7 text-white md:p-9">
@@ -53,7 +54,17 @@ async function submit() {
         <h2 class="mt-1 text-[26px] font-extrabold text-ink">Masuk Owner Studio</h2>
         <div class="mt-5 rounded-[10px] border border-ink/10 bg-surface px-3.5 py-2 transition-shadow focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/20">
           <label for="pw" class="block text-xs font-semibold text-muted">Kata Sandi Studio</label>
-          <input id="pw" v-model="password" type="password" autocomplete="current-password" required class="block w-full bg-transparent text-base tracking-wider !outline-none" placeholder="••••••••••••" autofocus />
+          <div class="mt-0.5 flex items-center gap-2">
+            <input id="pw" v-model="password" :type="showPw ? 'text' : 'password'" autocomplete="current-password" required class="block min-w-0 flex-1 bg-transparent text-base tracking-wider !outline-none" placeholder="••••••••••••" />
+            <button
+              type="button"
+              class="min-h-10 shrink-0 rounded-lg px-2.5 text-xs font-bold text-primary hover:bg-primary/10"
+              :aria-label="showPw ? 'Sembunyikan sandi' : 'Tampilkan sandi'"
+              @click="showPw = !showPw"
+            >
+              {{ showPw ? 'Sembunyikan' : 'Tampilkan' }}
+            </button>
+          </div>
         </div>
         <label class="mt-4 flex items-center gap-2 text-xs text-muted">
           <input v-model="remember" type="checkbox" class="size-[18px] accent-primary" /> Ingat saya

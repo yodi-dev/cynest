@@ -133,13 +133,15 @@ async function delCat(id: string) {
       </section>
     </Transition>
 
-    <div class="flex flex-wrap items-center gap-2">
-      <input v-model="q" type="search" class="input !min-h-10 !w-full !rounded-xl !bg-card sm:!w-64" placeholder="Cari karya atau kategori…" aria-label="Cari karya" />
-      <button type="button" class="chip !min-h-9 !text-xs" :aria-pressed="filter === 'all'" @click="filter = 'all'">Semua ({{ data.products.length }})</button>
-      <button v-for="c in data.categories" :key="c.id" type="button" class="chip !min-h-9 !text-xs" :aria-pressed="filter === c.id" @click="filter = c.id">
-        {{ catShort(c.id) }} ({{ countByCat(c.id) }})
-      </button>
-      <button v-if="nArchived" type="button" class="chip !min-h-9 !text-xs" :aria-pressed="filter === 'archived'" @click="filter = 'archived'">Arsip ({{ nArchived }})</button>
+    <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+      <input v-model="q" type="search" class="input !min-h-10 !w-full shrink-0 !rounded-xl !bg-card sm:!w-64" placeholder="Cari karya atau kategori…" aria-label="Cari karya" />
+      <div class="flex flex-nowrap gap-2 overflow-x-auto scrollbar-none pb-0.5">
+        <button type="button" class="chip shrink-0 !min-h-10 !text-xs" :aria-pressed="filter === 'all'" @click="filter = 'all'">Semua ({{ data.products.length }})</button>
+        <button v-for="c in data.categories" :key="c.id" type="button" class="chip shrink-0 !min-h-10 !text-xs" :aria-pressed="filter === c.id" @click="filter = c.id">
+          {{ catShort(c.id) }} ({{ countByCat(c.id) }})
+        </button>
+        <button v-if="nArchived" type="button" class="chip shrink-0 !min-h-10 !text-xs" :aria-pressed="filter === 'archived'" @click="filter = 'archived'">Arsip ({{ nArchived }})</button>
+      </div>
     </div>
     <p v-if="data.fromCache" class="rounded-xl bg-amber-100 p-3 text-sm text-amber-900">Mode offline: menampilkan cache. Perubahan teks produk akan disinkronkan saat online.</p>
 

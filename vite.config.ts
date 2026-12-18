@@ -16,6 +16,7 @@ export default defineConfig({
         short_name: 'Cynest',
         description: 'Katalog & dashboard Cynest Creative Studio',
         lang: 'id',
+        id: '/admin',
         start_url: '/admin',
         scope: '/',
         display: 'standalone',

@@ -208,10 +208,6 @@ const remaining = computed(() => {
           <RouterLink :to="`/admin/order/${order.id}/cetak?doc=invoice`" class="btn btn-outline !min-h-10 !rounded-xl !px-3.5 !text-xs">Cetak Invoice</RouterLink>
           <RouterLink :to="`/admin/order/${order.id}/cetak?doc=resi`" class="btn btn-outline !min-h-10 !rounded-xl !px-3.5 !text-xs">Cetak Resi</RouterLink>
           <a :href="waCustomerHref" target="_blank" rel="noopener noreferrer" class="btn btn-lime !min-h-10 !rounded-xl !text-xs">Chat WA Customer ↗</a>
-          <button type="button" :disabled="saving" class="btn btn-ghost !min-h-10 !rounded-xl !px-3.5 !text-xs" @click="archiveOrder">
-            {{ order.production_status === 'batal' ? 'Aktifkan Kembali' : 'Arsipkan' }}
-          </button>
-          <button type="button" :disabled="saving" class="btn btn-danger !min-h-10 !rounded-xl !px-3.5 !text-xs" @click="deleteOrder">Hapus</button>
         </div>
       </header>
 
@@ -276,7 +272,7 @@ const remaining = computed(() => {
             <div class="mt-3 space-y-3">
               <div>
                 <label for="ord-addr" class="block text-xs font-semibold text-muted">Alamat Pengiriman Lengkap (untuk Resi)</label>
-                <textarea id="ord-addr" v-model="addressInput" rows="2" class="input mt-1 text-sm" placeholder="Jl. Dharma Bakti, Kec. ..., Kab. ..., Kode Pos"></textarea>
+                <textarea id="ord-addr" v-model="addressInput" rows="2" class="input mt-1 text-base md:text-sm" placeholder="Jl. Dharma Bakti, Kec. ..., Kab. ..., Kode Pos"></textarea>
               </div>
               <div class="flex flex-wrap items-end gap-2">
                 <div class="flex-1 min-w-[160px]">
@@ -341,12 +337,23 @@ const remaining = computed(() => {
               </li>
             </ul>
           </section>
+
+          <section class="rounded-2xl border border-ink/10 bg-card p-5">
+            <h2 class="text-base font-extrabold">Tindakan Order</h2>
+            <p class="mt-1 text-xs text-muted">Arsipkan bila dibatalkan, atau hapus permanen jika duplikat.</p>
+            <div class="mt-3 grid grid-cols-2 gap-2.5">
+              <button type="button" :disabled="saving" class="btn btn-ghost !min-h-10 !rounded-xl !text-xs" @click="archiveOrder">
+                {{ order.production_status === 'batal' ? 'Aktifkan Kembali' : 'Arsipkan Order' }}
+              </button>
+              <button type="button" :disabled="saving" class="btn btn-danger !min-h-10 !rounded-xl !text-xs" @click="deleteOrder">Hapus Permanen</button>
+            </div>
+          </section>
         </div>
       </div>
     </template>
 
     <!-- Modal Catat DP / Lunas -->
-    <dialog ref="payDlg" aria-labelledby="pay-modal-title" class="m-auto w-full max-w-md rounded-3xl border border-ink/10 bg-card p-0 text-ink" @cancel.prevent="closePayModal" @click.self="closePayModal">
+    <dialog ref="payDlg" aria-labelledby="pay-modal-title" class="m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-md overflow-y-auto overscroll-contain rounded-3xl border border-ink/10 bg-card p-0 text-ink" @cancel.prevent="closePayModal" @click.self="closePayModal">
       <div class="p-6">
         <div class="flex items-center justify-between border-b border-ink/10 pb-3">
         <h2 id="pay-modal-title" class="text-xl font-extrabold">Catat Pembayaran Order</h2>

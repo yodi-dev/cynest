@@ -102,29 +102,29 @@ function statusText(o: Order) {
 
     <p v-if="fromCache" class="rounded-xl bg-amber-100 p-3 text-sm text-amber-900">Menampilkan data dari cache offline.</p>
 
-    <div v-if="loading" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div v-if="loading" class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
       <Skeleton v-for="n in 4" :key="n" class="h-28" />
     </div>
-    <div v-else class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <RouterLink to="/admin/order" class="rounded-[14px] border border-ink/[0.08] bg-card px-4 py-3.5 transition-colors hover:border-primary/40">
-        <p class="text-[13px] text-muted">Order Aktif</p>
-        <p class="mt-1.5 font-display text-2xl font-extrabold text-ink tabular">{{ activeOrders.length }} Order</p>
-        <p class="mt-1 text-xs font-bold text-primary">{{ activeBreakdown }}</p>
+    <div v-else class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+      <RouterLink to="/admin/order" class="rounded-[14px] border border-ink/[0.08] bg-card p-3.5 transition-colors hover:border-primary/40 sm:px-4 sm:py-3.5">
+        <p class="text-[12px] text-muted sm:text-[13px]">Order Aktif</p>
+        <p class="mt-1.5 font-display text-lg font-extrabold text-ink tabular break-words sm:text-2xl">{{ activeOrders.length }} Order</p>
+        <p class="mt-1 text-[11px] font-bold text-primary sm:text-xs">{{ activeBreakdown }}</p>
       </RouterLink>
-      <RouterLink to="/admin/order" class="rounded-[14px] border border-ink/[0.08] bg-card px-4 py-3.5 transition-colors hover:border-primary/40">
-        <p class="text-[13px] text-muted">Tagihan Belum Lunas</p>
-        <p class="mt-1.5 font-display text-2xl font-extrabold text-amber-700 tabular">{{ formatRp(unpaidTotal) }}</p>
-        <p class="mt-1 text-xs text-muted">{{ unpaidCount }} order belum lunas / DP</p>
+      <RouterLink to="/admin/order" class="rounded-[14px] border border-ink/[0.08] bg-card p-3.5 transition-colors hover:border-primary/40 sm:px-4 sm:py-3.5">
+        <p class="text-[12px] text-muted sm:text-[13px]">Tagihan Belum Lunas</p>
+        <p class="mt-1.5 font-display text-lg font-extrabold text-amber-700 tabular break-words sm:text-2xl">{{ formatRp(unpaidTotal) }}</p>
+        <p class="mt-1 text-[11px] text-muted sm:text-xs">{{ unpaidCount }} order belum lunas / DP</p>
       </RouterLink>
-      <RouterLink to="/admin/keuangan" class="rounded-[14px] border border-ink/[0.08] bg-card px-4 py-3.5 transition-colors hover:border-primary/40">
-        <p class="text-[13px] text-muted">Omzet {{ monthLabel }}</p>
-        <p class="mt-1.5 font-display text-2xl font-extrabold text-primary tabular">{{ formatRp(summary.total_income) }}</p>
-        <p class="mt-1 text-xs font-bold text-primary">{{ summary.income_count }} pembayaran masuk</p>
+      <RouterLink to="/admin/keuangan" class="rounded-[14px] border border-ink/[0.08] bg-card p-3.5 transition-colors hover:border-primary/40 sm:px-4 sm:py-3.5">
+        <p class="text-[12px] text-muted sm:text-[13px]">Omzet {{ monthLabel }}</p>
+        <p class="mt-1.5 font-display text-lg font-extrabold text-primary tabular break-words sm:text-2xl">{{ formatRp(summary.total_income) }}</p>
+        <p class="mt-1 text-[11px] font-bold text-primary sm:text-xs">{{ summary.income_count }} pembayaran masuk</p>
       </RouterLink>
-      <RouterLink to="/admin/keuangan" class="rounded-[14px] bg-primary px-4 py-3.5 text-white">
-        <p class="text-[13px] text-white/80">Laba Bersih {{ monthShort }}</p>
-        <p class="mt-1.5 font-display text-2xl font-extrabold tabular">{{ formatRp(summary.net_profit) }}</p>
-        <p class="mt-1 text-xs font-bold text-highlight">Margin bersih {{ summary.margin_percent }}%</p>
+      <RouterLink to="/admin/keuangan" class="rounded-[14px] bg-primary p-3.5 text-white sm:px-4 sm:py-3.5">
+        <p class="text-[12px] text-white/80 sm:text-[13px]">Laba Bersih {{ monthShort }}</p>
+        <p class="mt-1.5 font-display text-lg font-extrabold tabular break-words sm:text-2xl">{{ formatRp(summary.net_profit) }}</p>
+        <p class="mt-1 text-[11px] font-bold text-highlight sm:text-xs">Margin bersih {{ summary.margin_percent }}%</p>
       </RouterLink>
     </div>
 
@@ -138,12 +138,12 @@ function statusText(o: Order) {
         <p v-if="!recentOrders.length" class="mt-4 rounded-xl bg-surface p-5 text-center text-sm text-muted">Belum ada order masuk.</p>
         <ul v-else class="mt-4 space-y-3">
           <li v-for="o in recentOrders" :key="o.id">
-            <RouterLink :to="`/admin/order/${o.id}`" class="flex items-center justify-between gap-3 rounded-xl bg-surface px-4 py-5 transition-colors hover:bg-ink/5">
+            <RouterLink :to="`/admin/order/${o.id}`" class="flex flex-col gap-2 rounded-xl bg-surface px-4 py-3.5 transition-colors hover:bg-ink/5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
               <div class="min-w-0">
                 <p class="truncate text-sm font-bold">{{ o.order_code }} · {{ o.customer_name }}</p>
                 <p class="truncate text-xs text-muted">{{ o.title }}</p>
               </div>
-              <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-bold" :class="statusBadge(o)">{{ statusText(o) }}</span>
+              <span class="shrink-0 self-start rounded-full px-2.5 py-1 text-xs font-bold sm:self-auto" :class="statusBadge(o)">{{ statusText(o) }}</span>
             </RouterLink>
           </li>
         </ul>

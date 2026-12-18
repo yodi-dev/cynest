@@ -115,9 +115,9 @@ async function out() {
           <label class="block"><span class="text-xs font-semibold text-muted">Email Studio (Invoice)</span><input v-model="form.studio_email" type="email" class="input mt-1" maxlength="120" /></label>
           <label class="block"><span class="text-xs font-semibold text-muted">Tagline</span><input v-model="form.tagline" class="input mt-1" maxlength="120" /></label>
         </div>
-        <label class="block"><span class="text-xs font-semibold text-muted">Info Rekening Pembayaran (Invoice, cadangan)</span><textarea v-model="form.payment_bank_info" class="input mt-1 font-mono text-xs" rows="2" maxlength="300"></textarea></label>
-        <label class="block"><span class="text-xs font-semibold text-muted">Terms &amp; Conditions (Invoice)</span><textarea v-model="form.invoice_terms" class="input mt-1 text-xs" rows="2" maxlength="400"></textarea></label>
-        <label class="block"><span class="text-xs font-semibold text-muted">Template Pembuka Pesan WA Checkout</span><textarea v-model="form.wa_checkout_template" class="input mt-1 text-sm" rows="2" maxlength="300"></textarea></label>
+        <label class="block"><span class="text-xs font-semibold text-muted">Info Rekening Pembayaran (Invoice, cadangan)</span><textarea v-model="form.payment_bank_info" class="input mt-1 font-mono text-base md:text-xs" rows="2" maxlength="300"></textarea></label>
+        <label class="block"><span class="text-xs font-semibold text-muted">Terms &amp; Conditions (Invoice)</span><textarea v-model="form.invoice_terms" class="input mt-1 text-base md:text-xs" rows="2" maxlength="400"></textarea></label>
+        <label class="block"><span class="text-xs font-semibold text-muted">Template Pembuka Pesan WA Checkout</span><textarea v-model="form.wa_checkout_template" class="input mt-1 text-base md:text-sm" rows="2" maxlength="300"></textarea></label>
 
         <Transition name="ui-pop">
           <p v-if="msg" role="status" class="rounded-xl bg-emerald-100 p-3 text-sm font-semibold text-emerald-900">{{ msg }}</p>
