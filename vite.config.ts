@@ -10,7 +10,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'prompt',
-      includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
+      includeAssets: ['favicon.ico', 'favicon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
         name: 'Cynest Creative Studio',
         short_name: 'Cynest',
