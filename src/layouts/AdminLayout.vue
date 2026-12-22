@@ -17,6 +17,7 @@ const nav = computed(() => [
   { to: '/admin/katalog', label: 'Katalog', badge: catalogBadge.value },
   { to: '/admin/keuangan', label: 'Keuangan', badge: 0 },
   { to: '/admin/konten', label: 'Konten Web', badge: 0 },
+  { to: '/admin/kalkulator', label: 'Kalkulator', badge: 0 },
   { to: '/admin/pengaturan', label: 'Pengaturan', badge: 0 },
 ])
 
@@ -46,7 +47,7 @@ onMounted(async () => {
 <template>
   <div class="flex min-h-dvh bg-surface">
     <ConfirmDialog />
-    <aside class="hidden w-[220px] shrink-0 flex-col bg-primary px-4 py-6 text-white lg:flex">
+    <aside class="hidden w-[220px] shrink-0 flex-col bg-primary px-4 py-6 text-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:overflow-y-auto">
       <div class="flex items-center gap-2.5">
         <img src="/brand/cynest-logo-lime-white.svg" alt="" class="h-11 w-auto" />
         <div><p class="font-display text-base font-bold leading-tight">CYNEST</p><p class="text-xs text-white/70">Studio Admin</p></div>

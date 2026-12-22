@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { api, ApiError, OfflineError } from '@/lib/api'
 import { logout } from '@/composables/useAuth'
 import { db } from '@/db/dexie'
@@ -128,8 +128,21 @@ async function out() {
         <button class="btn btn-primary w-full !min-h-11 !rounded-xl" :disabled="saving">{{ saving ? 'Menyimpan…' : 'Simpan Pengaturan Studio' }}</button>
       </form>
 
-      <!-- Kolom Kanan: Tema Warna & Status PWA -->
+      <!-- Kolom Kanan: Kalkulator Harga, Metode Pembayaran, Tema Warna & Status PWA -->
       <div class="space-y-5">
+        <section class="rounded-3xl border border-ink/10 bg-primary p-5 text-white md:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <p class="eyebrow text-white/75">Alat Bantu Studio</p>
+              <h2 class="mt-1 text-lg font-extrabold">Kalkulator Harga &amp; HPP</h2>
+              <p class="mt-1 text-xs text-white/80">Hitung biaya bahan, mesin, desain, margin, pembulatan, serta kelola master bahan &amp; riwayat hitungan.</p>
+            </div>
+            <RouterLink to="/admin/kalkulator" class="btn btn-lime !min-h-10 shrink-0 !rounded-xl !px-4 !text-xs">
+              Buka Kalkulator →
+            </RouterLink>
+          </div>
+        </section>
+
         <PaymentMethodsManager />
         <section class="rounded-3xl border border-ink/10 bg-card p-5 md:p-6">
           <h2 class="text-lg font-extrabold">Tema Warna Web Publik</h2>

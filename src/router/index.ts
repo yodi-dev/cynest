@@ -34,6 +34,7 @@ export const router = createRouter({
         { path: 'keuangan', name: 'admin-finance', component: () => import('@/views/admin/FinanceView.vue') },
         { path: 'konten', name: 'admin-content', component: () => import('@/views/admin/ContentView.vue') },
         { path: 'pengaturan', name: 'admin-settings', component: () => import('@/views/admin/SettingsView.vue') },
+        { path: 'kalkulator', name: 'admin-calculator', component: () => import('@/views/admin/PricingCalculatorView.vue') },
       ],
     },
     { path: '/:pathMatch(.*)*', redirect: '/' },
