@@ -71,10 +71,14 @@ const expenseRatio = computed(() => {
 })
 
 function statusBadge(o: Order) {
+  if (o.production_status === 'selesai') {
+    if (o.payment_status === 'paid') return 'bg-primary/10 text-primary'
+    if (o.payment_status === 'dp') return 'bg-amber-100 text-amber-800'
+    return 'bg-red-100 text-red-700'
+  }
   if (o.production_status === 'baru') return 'bg-sky-100 text-sky-800'
   if (o.production_status === 'desain_acc') return 'bg-amber-100 text-amber-800'
   if (o.production_status === 'produksi') return 'bg-emerald-100 text-emerald-800'
-  if (o.production_status === 'selesai') return 'bg-primary/10 text-primary'
   return 'bg-ink/10 text-muted'
 }
 function statusText(o: Order) {

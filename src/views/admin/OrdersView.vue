@@ -163,10 +163,14 @@ async function submitManual() {
 }
 
 function badgeClass(o: Order) {
+  if (o.production_status === 'selesai') {
+    if (o.payment_status === 'paid') return 'bg-primary/10 text-primary'
+    if (o.payment_status === 'dp') return 'bg-amber-100 text-amber-800'
+    return 'bg-red-100 text-red-700'
+  }
   if (o.production_status === 'baru') return 'bg-sky-100 text-sky-800'
   if (o.production_status === 'desain_acc') return 'bg-amber-100 text-amber-800'
   if (o.production_status === 'produksi') return 'bg-emerald-100 text-emerald-800'
-  if (o.production_status === 'selesai') return 'bg-primary/10 text-primary'
   return 'bg-ink/10 text-muted'
 }
 
@@ -184,71 +188,147 @@ function statusLabel(o: Order) {
 
 const shortDate = (iso: string | null) => (iso ? iso.slice(0, 10) : '—')
 const activeQuick = computed(() => `${statusFilter.value}|${paymentFilter.value}`)
+const hasAnyFilter = computed(() => Boolean(q.value.trim() || statusFilter.value || paymentFilter.value || dateFrom.value || dateTo.value || sort.value !== 'newest'))
+
+function resetAllFilters() {
+  q.value = ''
+  statusFilter.value = ''
+  paymentFilter.value = ''
+  dateFrom.value = ''
+  dateTo.value = ''
+  sort.value = 'newest'
+  showDateFilter.value = false
+  load()
+}
 </script>
 
 <template>
-  <div class="space-y-5">
-    <header class="flex flex-wrap items-center justify-between gap-3">
-      <div>
+  <div class="space-y-4 sm:space-y-5">
+    <header class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="min-w-0">
         <h1 class="text-2xl font-extrabold md:text-3xl">Daftar Order</h1>
-        <p class="mt-0.5 text-sm text-muted">{{ orders.length }} order tercatat · Ketuk baris order untuk melihat rincian &amp; kelola pembayaran</p>
+        <p class="mt-0.5 text-xs text-muted sm:text-sm">{{ orders.length }} order tercatat · Ketuk baris untuk rincian &amp; pembayaran</p>
       </div>
-      <button type="button" class="btn btn-primary w-full !min-h-11 !rounded-xl sm:w-auto" @click="openManual">+ Order Manual</button>
+      <button type="button" class="btn btn-primary w-full shrink-0 !min-h-11 !rounded-xl sm:w-auto" @click="openManual">+ Order Manual</button>
     </header>
 
-    <!-- Toolbar Filter & Urutkan (Order By) -->
-    <search class="rounded-2xl border border-ink/10 bg-card p-3.5 sm:p-4">
+    <!-- Toolbar Filter & Urutkan -->
+    <section aria-label="Filter dan pencarian order" class="space-y-3 rounded-2xl border border-ink/10 bg-card p-3.5 sm:p-4">
       <form class="space-y-2.5" @submit.prevent="load">
-        <div class="flex flex-col gap-2.5 md:flex-row md:items-center md:justify-between">
-          <div class="w-full md:w-64">
+        <div class="flex flex-col gap-2.5 lg:flex-row lg:items-center">
+          <!-- Search -->
+          <div class="relative min-w-0 flex-1">
             <label class="sr-only" for="ord-search">Cari order</label>
-            <input id="ord-search" v-model="q" type="search" class="input !min-h-10 w-full !rounded-xl !bg-surface" placeholder="Cari nama atau kode…" @input="load" />
+            <svg class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              id="ord-search"
+              v-model="q"
+              type="search"
+              class="input !min-h-10 w-full !rounded-xl !bg-surface !pl-9 text-base md:text-sm"
+              placeholder="Cari nama atau kode order…"
+              @input="load"
+            />
           </div>
-          <div class="flex items-center gap-2 md:contents">
+
+          <!-- Desktop: Rentang tanggal inline kompak -->
+          <div class="hidden shrink-0 items-center gap-1.5 rounded-xl border border-ink/15 bg-surface px-2.5 lg:flex">
+            <input
+              id="ord-from-lg"
+              v-model="dateFrom"
+              type="date"
+              aria-label="Dari tanggal"
+              class="min-h-9 bg-transparent text-xs font-semibold text-ink outline-none"
+              @change="load"
+            />
+            <span class="text-xs font-bold text-muted" aria-hidden="true">–</span>
+            <input
+              id="ord-to-lg"
+              v-model="dateTo"
+              type="date"
+              aria-label="Sampai tanggal"
+              class="min-h-9 bg-transparent text-xs font-semibold text-ink outline-none"
+              @change="load"
+            />
+            <button
+              v-if="hasDateFilter"
+              type="button"
+              class="grid size-7 place-items-center rounded-lg text-muted hover:bg-ink/10 hover:text-ink"
+              aria-label="Reset tanggal"
+              title="Reset tanggal"
+              @click="clearDates"
+            >
+              ✕
+            </button>
+          </div>
+
+          <!-- Mobile/Tablet: Tombol Tanggal + Urutkan sejajar | Desktop: hanya Urutkan -->
+          <div class="flex items-center gap-2 lg:shrink-0">
             <button
               type="button"
-              class="min-h-10 shrink-0 rounded-xl border px-3 text-xs font-bold transition-colors md:hidden"
+              class="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border px-3.5 text-xs font-bold transition-colors lg:hidden"
               :class="showDateFilter || hasDateFilter ? 'border-primary bg-primary/10 text-primary' : 'border-ink/15 bg-surface text-ink'"
               @click="showDateFilter = !showDateFilter"
             >
-              {{ hasDateFilter ? 'Tanggal •' : 'Tanggal' }}
+              <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" />
+              </svg>
+              <span>{{ hasDateFilter ? 'Tanggal •' : 'Tanggal' }}</span>
             </button>
-            <div class="flex min-w-0 flex-1 items-center gap-2 md:flex-none">
-              <label for="ord-sort" class="shrink-0 text-xs font-semibold text-muted">Urutkan:</label>
-              <select id="ord-sort" v-model="sort" class="input !min-h-10 min-w-0 flex-1 !rounded-xl !bg-surface text-base font-bold text-primary md:w-auto md:flex-none md:text-xs" @change="load">
-                <option value="newest">Tanggal Terbaru</option>
-                <option value="oldest">Tanggal Terlama</option>
-                <option value="deadline">Deadline Terdekat</option>
-              </select>
-            </div>
+
+            <label class="sr-only" for="ord-sort">Urutkan order</label>
+            <select
+              id="ord-sort"
+              v-model="sort"
+              class="input !min-h-10 min-w-0 flex-1 !rounded-xl !bg-surface text-base font-bold text-primary lg:w-44 lg:flex-none lg:text-xs"
+              @change="load"
+            >
+              <option value="newest">Terbaru</option>
+              <option value="oldest">Terlama</option>
+              <option value="deadline">Deadline Terdekat</option>
+            </select>
           </div>
         </div>
 
-        <div class="grid-cols-2 gap-2 pt-0.5 md:grid md:w-auto md:grid-cols-[auto_auto_auto] md:items-end" :class="showDateFilter || hasDateFilter ? 'grid' : 'hidden'">
-          <label class="flex flex-col gap-1 text-[11px] font-semibold text-muted">
-            <span>Dari</span>
-            <input id="ord-from" v-model="dateFrom" type="date" aria-label="Dari tanggal" class="input !min-h-10 w-full !rounded-xl !bg-surface !px-2.5 text-base md:w-auto md:text-xs" @change="load" />
+        <!-- Mobile/Tablet: Panel Tanggal Collapsible -->
+        <div v-if="showDateFilter || hasDateFilter" class="grid grid-cols-2 gap-2 rounded-xl bg-surface/60 p-2.5 lg:hidden">
+          <label class="flex min-w-0 flex-col gap-1 text-[11px] font-semibold text-muted">
+            <span>Dari tanggal</span>
+            <input id="ord-from" v-model="dateFrom" type="date" class="input !min-h-10 min-w-0 w-full !rounded-xl !bg-card !px-2.5 text-base" @change="load" />
           </label>
-          <label class="flex flex-col gap-1 text-[11px] font-semibold text-muted">
-            <span>Sampai</span>
-            <input id="ord-to" v-model="dateTo" type="date" aria-label="Sampai tanggal" class="input !min-h-10 w-full !rounded-xl !bg-surface !px-2.5 text-base md:w-auto md:text-xs" @change="load" />
+          <label class="flex min-w-0 flex-col gap-1 text-[11px] font-semibold text-muted">
+            <span>Sampai tanggal</span>
+            <input id="ord-to" v-model="dateTo" type="date" class="input !min-h-10 min-w-0 w-full !rounded-xl !bg-card !px-2.5 text-base" @change="load" />
           </label>
-          <button v-if="hasDateFilter" type="button" class="col-span-2 justify-self-start text-xs font-bold text-primary hover:underline md:col-span-1 md:min-h-10 md:px-2" @click="clearDates">
+          <button v-if="hasDateFilter" type="button" class="col-span-2 justify-self-start text-xs font-bold text-primary hover:underline" @click="clearDates">
             Reset tanggal
           </button>
         </div>
       </form>
 
-      <div class="mt-3 flex flex-nowrap gap-2 overflow-x-auto scrollbar-none pb-0.5" role="group" aria-label="Filter status order">
-        <button type="button" class="chip shrink-0 !min-h-10 !text-xs" :aria-pressed="activeQuick === '|'" @click="setQuickFilter('', '')">Semua</button>
-        <button type="button" class="chip shrink-0 !min-h-10 !text-xs" :aria-pressed="activeQuick === 'baru|'" @click="setQuickFilter('baru', '')">Baru</button>
-        <button type="button" class="chip shrink-0 !min-h-10 !text-xs" :aria-pressed="activeQuick === 'desain_acc|'" @click="setQuickFilter('desain_acc', '')">ACC Desain</button>
-        <button type="button" class="chip shrink-0 !min-h-10 !text-xs" :aria-pressed="activeQuick === 'produksi|'" @click="setQuickFilter('produksi', '')">Produksi</button>
-        <button type="button" class="chip shrink-0 !min-h-10 !text-xs" :aria-pressed="activeQuick === 'selesai|'" @click="setQuickFilter('selesai', '')">Selesai</button>
-        <button type="button" class="chip shrink-0 !min-h-10 !text-xs" :aria-pressed="activeQuick === '|unpaid_or_dp'" @click="setQuickFilter('', 'unpaid_or_dp')">Belum Lunas</button>
-        <button type="button" class="chip shrink-0 !min-h-10 !text-xs" :aria-pressed="activeQuick === 'batal|'" @click="setQuickFilter('batal', '')">Arsip / Batal</button>
+      <!-- Baris Status Chips -->
+      <div class="flex items-center justify-between gap-3 border-t border-ink/10 pt-3">
+        <div class="scrollbar-none flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pb-0.5" role="group" aria-label="Filter status order">
+          <button type="button" class="chip shrink-0 !min-h-9 !px-3.5 !text-xs" :aria-pressed="activeQuick === '|'" @click="setQuickFilter('', '')">Semua</button>
+          <button type="button" class="chip shrink-0 !min-h-9 !px-3.5 !text-xs" :aria-pressed="activeQuick === 'baru|'" @click="setQuickFilter('baru', '')">Baru</button>
+          <button type="button" class="chip shrink-0 !min-h-9 !px-3.5 !text-xs" :aria-pressed="activeQuick === 'desain_acc|'" @click="setQuickFilter('desain_acc', '')">ACC Desain</button>
+          <button type="button" class="chip shrink-0 !min-h-9 !px-3.5 !text-xs" :aria-pressed="activeQuick === 'produksi|'" @click="setQuickFilter('produksi', '')">Produksi</button>
+          <button type="button" class="chip shrink-0 !min-h-9 !px-3.5 !text-xs" :aria-pressed="activeQuick === 'selesai|'" @click="setQuickFilter('selesai', '')">Selesai</button>
+          <span class="mx-1 h-5 w-px shrink-0 bg-ink/15" aria-hidden="true"></span>
+          <button type="button" class="chip shrink-0 !min-h-9 !px-3.5 !text-xs" :aria-pressed="activeQuick === '|unpaid_or_dp'" @click="setQuickFilter('', 'unpaid_or_dp')">Belum Lunas</button>
+          <button type="button" class="chip shrink-0 !min-h-9 !px-3.5 !text-xs" :aria-pressed="activeQuick === 'batal|'" @click="setQuickFilter('batal', '')">Arsip / Batal</button>
+        </div>
+        <button
+          v-if="hasAnyFilter"
+          type="button"
+          class="hidden shrink-0 text-xs font-bold text-muted hover:text-primary md:inline-flex"
+          @click="resetAllFilters"
+        >
+          Reset filter
+        </button>
       </div>
-    </search>
+    </section>
 
     <div v-if="loading" class="space-y-3"><Skeleton v-for="n in 4" :key="n" class="h-16" /></div>
     <EmptyState v-else-if="err" title="Gagal memuat order" :text="err"><button type="button" class="btn btn-primary" @click="load">Coba lagi</button></EmptyState>

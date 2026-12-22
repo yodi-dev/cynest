@@ -102,12 +102,12 @@ watch(
     <EmptyState v-else-if="!byCat.length" title="Katalog belum tersedia" text="Ajukan custom order langsung ke studio."><RouterLink to="/custom" class="btn btn-primary">Ajukan Custom Order →</RouterLink></EmptyState>
 
     <div v-else class="mt-8 grid gap-5 md:grid-cols-2">
-      <article v-for="({ c, items, photos }, n) in byCat" :key="c.id" v-reveal="(n % 2) * 70" class="group card-lift flex flex-col rounded-3xl border-2 border-ink bg-card p-3 md:p-4">
+      <article v-for="({ c, items, photos }, n) in byCat" :key="c.id" v-reveal="(n % 2) * 70" class="group card-lift flex cursor-pointer flex-col rounded-3xl border-2 border-ink bg-card p-3 md:p-4" @click="open(items[0].slug)">
         <button
           class="grid h-56 w-full gap-2 overflow-hidden rounded-2xl text-left sm:h-64"
           :class="photos.length >= 3 ? 'grid-cols-[2fr_1fr] grid-rows-2' : photos.length === 2 ? 'grid-cols-[1.5fr_1fr] grid-rows-1' : 'grid-cols-1 grid-rows-1'"
           :aria-label="`Buka galeri ${c.name}`"
-          @click="open(items[0].slug)"
+          @click.stop="open(items[0].slug)"
         >
           <span
             v-if="photos[0]"
@@ -147,7 +147,7 @@ watch(
           <p class="mb-4 mt-1 text-sm text-muted">{{ c.description }}</p>
           <div class="mt-auto flex items-center justify-between gap-3 border-t border-ink/10 pt-3.5">
             <p class="text-xs text-muted sm:text-sm">{{ [c.min_order_label, c.lead_time_label].filter(Boolean).join(' · ') }}</p>
-            <button class="btn btn-primary shrink-0 whitespace-nowrap !px-4 !text-xs sm:!px-5 sm:!text-sm" @click="open(items[0].slug)">
+            <button class="btn btn-primary shrink-0 whitespace-nowrap !px-4 !text-xs sm:!px-5 sm:!text-sm" @click.stop="open(items[0].slug)">
               Buka Galeri<span class="hidden sm:inline">&nbsp;({{ items.length }})</span> <span class="arrow-shift" aria-hidden="true">→</span>
             </button>
           </div>
@@ -155,7 +155,7 @@ watch(
       </article>
 
       <!-- Kartu 06: Lain-Lain (Custom Bebas) -->
-      <article v-reveal="(byCat.length % 2) * 70" class="group card-lift flex flex-col rounded-3xl border-2 border-ink bg-card p-3 md:p-4">
+      <article v-reveal="(byCat.length % 2) * 70" class="group card-lift flex cursor-pointer flex-col rounded-3xl border-2 border-ink bg-card p-3 md:p-4" @click="router.push('/custom')">
         <RouterLink to="/custom" class="grid h-56 w-full grid-cols-[2fr_1fr] grid-rows-2 gap-2 overflow-hidden rounded-2xl text-left sm:h-64" aria-label="Ajukan Custom Order Lain-Lain">
           <span class="row-span-2 block h-full min-h-0 w-full overflow-hidden rounded-2xl">
             <img src="/img/workspace-design.webp" alt="Konsultasi & desain custom studio Cynest" loading="lazy" class="card-zoom-img h-full w-full object-cover" />

@@ -8,6 +8,7 @@ import { formatPriceRange } from '@/lib/format'
 import { refreshPending } from '@/services/syncEngine'
 import type { Product } from '@shared/types'
 import ProductEditorSheet from '@/components/admin/ProductEditorSheet.vue'
+import ProductPreviewModal from '@/components/admin/ProductPreviewModal.vue'
 import Skeleton from '@/components/ui/Skeleton.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 
@@ -17,6 +18,8 @@ const error = ref('')
 const q = ref('')
 const filter = ref<'all' | 'archived' | string>('all')
 const editing = ref<Product | null | 'new'>(null)
+const previewing = ref<Product | null>(null)
+const catById = (id: string) => data.value.categories.find((c) => c.id === id)
 
 async function load() {
   loading.value = true
@@ -149,9 +152,16 @@ async function delCat(id: string) {
     <EmptyState v-else-if="error" title="Gagal memuat katalog" :text="error"><button class="btn btn-primary" @click="load">Coba lagi</button></EmptyState>
     <EmptyState v-else-if="!list.length" title="Belum ada karya" text="Tambahkan karya pertama atau ubah filter pencarian." />
     <div v-else class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      <article v-for="p in list" :key="p.id" class="flex flex-col rounded-3xl border border-ink/10 bg-card p-4">
-        <img v-if="p.images[0] && !p.id.startsWith('local-')" :src="mediaUrl(p.images[0])" :alt="p.name" loading="lazy" class="aspect-[16/9] w-full rounded-2xl object-cover" />
-        <div v-else class="grid aspect-[16/9] place-items-center rounded-2xl bg-surface text-sm text-muted">Belum ada foto</div>
+      <article
+        v-for="p in list"
+        :key="p.id"
+        class="group flex cursor-pointer flex-col rounded-3xl border border-ink/10 bg-card p-4 transition-shadow hover:shadow-md"
+        @click="previewing = p"
+      >
+        <div class="overflow-hidden rounded-2xl">
+          <img v-if="p.images[0] && !p.id.startsWith('local-')" :src="mediaUrl(p.images[0])" :alt="p.name" loading="lazy" class="card-zoom-img aspect-[16/9] w-full object-cover" />
+          <div v-else class="grid aspect-[16/9] place-items-center bg-surface text-sm text-muted">Belum ada foto</div>
+        </div>
         <div class="mt-3 flex items-center justify-between gap-2">
           <p class="eyebrow text-primary">{{ catShort(p.category_id) }} · {{ p.images.length }} foto</p>
           <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold" :class="p.is_active ? 'bg-emerald-100 text-emerald-800' : 'bg-ink/10 text-muted'">{{ p.is_active ? 'Tayang' : 'Arsip' }}</span>
@@ -160,10 +170,11 @@ async function delCat(id: string) {
         <p class="mb-3 mt-1 text-xs text-muted tabular">
           {{ formatPriceRange(p.price_min, p.price_max) }} / {{ p.price_unit }} · Min. {{ p.min_order_qty }}<template v-if="p.is_featured"> · Beranda</template><template v-if="p.id.startsWith('local-')"> · menunggu sinkron</template>
         </p>
-        <button type="button" class="btn mt-auto w-full !min-h-10 !rounded-xl bg-surface !text-xs text-primary hover:bg-ink/5" @click="editing = p">Edit Karya &amp; Galeri</button>
+        <button type="button" class="btn mt-auto w-full !min-h-10 !rounded-xl bg-surface !text-xs text-primary hover:bg-ink/5" @click.stop="editing = p">Edit Karya &amp; Galeri</button>
       </article>
     </div>
 
+    <ProductPreviewModal v-if="previewing" :product="previewing" :category="catById(previewing.category_id)" @close="previewing = null" @edit="editing = $event" />
     <ProductEditorSheet v-if="editing" :product="editing === 'new' ? null : editing" :categories="data.categories" @close="editing = null" @saved="saved" />
   </div>
 </template>
