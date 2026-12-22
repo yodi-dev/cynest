@@ -87,7 +87,7 @@ async function delCat(id: string) {
 
 <template>
   <div class="space-y-5">
-    <header class="flex flex-wrap items-center justify-between gap-3">
+    <header class="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 pb-4">
       <div>
         <h1 class="text-2xl font-extrabold md:text-3xl">Katalog &amp; Galeri Karya</h1>
         <p class="mt-0.5 text-sm text-muted">Sinkron ke {{ data.categories.length || 4 }} Kategori Bento &amp; Lightbox di web publik</p>
@@ -103,7 +103,7 @@ async function delCat(id: string) {
     </header>
 
     <Transition name="ui-pop">
-      <section v-if="catOpen" class="rounded-3xl border border-ink/10 bg-card p-5">
+      <section v-if="catOpen" class="rounded-2xl border border-ink/10 bg-card p-5">
       <div class="flex items-center justify-between">
         <div>
           <p class="eyebrow text-primary">Kelola kategori bento web publik</p>
@@ -155,7 +155,7 @@ async function delCat(id: string) {
       <article
         v-for="p in list"
         :key="p.id"
-        class="group flex cursor-pointer flex-col rounded-3xl border border-ink/10 bg-card p-4 transition-shadow hover:shadow-md"
+        class="group flex cursor-pointer flex-col rounded-2xl border border-ink/10 bg-card p-4 transition-shadow hover:shadow-md"
         @click="previewing = p"
       >
         <div class="overflow-hidden rounded-2xl">

@@ -257,7 +257,7 @@ async function removeMc(m: PricingMachine) {
     <!-- ── MASTER BAHAN ── -->
     <template v-if="section === 'materials'">
       <Transition name="ui-pop">
-        <form v-if="matForm" class="min-w-0 space-y-3 rounded-3xl border border-ink/10 bg-card p-4 sm:p-5" @submit.prevent="saveMat">
+        <form v-if="matForm" class="min-w-0 space-y-3 rounded-2xl border border-ink/10 bg-card p-4 sm:p-5" @submit.prevent="saveMat">
           <p class="text-base font-extrabold">{{ matForm.id ? 'Ubah Master Bahan' : 'Tambah Master Bahan' }}</p>
           <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <label class="block sm:col-span-2">
@@ -315,7 +315,7 @@ async function removeMc(m: PricingMachine) {
         </form>
       </Transition>
 
-      <div v-if="!filteredMaterials.length" class="rounded-3xl border border-dashed border-ink/15 bg-card p-8 text-center">
+      <div v-if="!filteredMaterials.length" class="rounded-2xl border border-dashed border-ink/15 bg-card p-8 text-center">
         <p class="font-bold">Belum ada master bahan</p>
         <p class="mt-1 text-sm text-muted">Tambah di sini, atau ketik langsung nama bahan baru di tab <b>Hitung</b> — otomatis masuk ke master saat disimpan!</p>
       </div>
@@ -348,7 +348,7 @@ async function removeMc(m: PricingMachine) {
     <!-- ── MASTER MESIN ── -->
     <template v-else>
       <Transition name="ui-pop">
-        <form v-if="mcForm" class="space-y-3 rounded-3xl border border-ink/10 bg-card p-5" @submit.prevent="saveMc">
+        <form v-if="mcForm" class="space-y-3 rounded-2xl border border-ink/10 bg-card p-5" @submit.prevent="saveMc">
           <p class="text-base font-extrabold">{{ mcForm.id ? 'Ubah Master Mesin / Operasional' : 'Tambah Master Mesin / Operasional' }}</p>
           <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <label class="block sm:col-span-2">
@@ -379,7 +379,7 @@ async function removeMc(m: PricingMachine) {
         </form>
       </Transition>
 
-      <div v-if="!filteredMachines.length" class="rounded-3xl border border-dashed border-ink/15 bg-card p-8 text-center">
+      <div v-if="!filteredMachines.length" class="rounded-2xl border border-dashed border-ink/15 bg-card p-8 text-center">
         <p class="font-bold">Belum ada master mesin / operasional</p>
         <p class="mt-1 text-sm text-muted">Tambah di sini, atau ketik langsung di tab <b>Hitung</b> — otomatis tersimpan ke master saat kalkulasi disimpan!</p>
       </div>

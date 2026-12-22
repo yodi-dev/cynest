@@ -93,7 +93,7 @@ async function out() {
 
 <template>
   <div class="space-y-5">
-    <header class="flex flex-wrap items-center justify-between gap-4">
+    <header class="flex flex-wrap items-center justify-between gap-4 border-b border-ink/10 pb-4">
       <div>
         <h1 class="text-2xl font-extrabold md:text-3xl">Pengaturan Studio</h1>
         <p class="mt-0.5 text-sm text-muted">Kontak bisnis, template pesan WA, tema warna, &amp; status PWA</p>
@@ -103,7 +103,7 @@ async function out() {
 
     <div v-if="!loading" class="grid items-start gap-5 lg:grid-cols-[1.1fr_0.9fr]">
       <!-- Kolom Kiri: Profil Studio & Kontak WhatsApp -->
-      <form class="space-y-4 rounded-3xl border border-ink/10 bg-card p-5 md:p-6" @submit.prevent="save">
+      <form class="space-y-4 rounded-2xl border border-ink/10 bg-card p-5 md:p-6" @submit.prevent="save">
         <h2 class="text-lg font-extrabold">Profil Studio &amp; Kontak WhatsApp</h2>
         <label class="block"><span class="text-xs font-semibold text-muted">Nama Studio</span><input v-model="form.studio_name" class="input mt-1 font-semibold" required maxlength="80" /></label>
         <div class="grid gap-3 sm:grid-cols-2">
@@ -130,7 +130,7 @@ async function out() {
 
       <!-- Kolom Kanan: Kalkulator Harga, Metode Pembayaran, Tema Warna & Status PWA -->
       <div class="space-y-5">
-        <section class="rounded-3xl border border-ink/10 bg-primary p-5 text-white md:p-6">
+        <section class="rounded-2xl border border-ink/10 bg-primary p-5 text-white md:p-6 lg:hidden">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="min-w-0 flex-1">
               <p class="eyebrow text-white/75">Alat Bantu Studio</p>
@@ -144,7 +144,7 @@ async function out() {
         </section>
 
         <PaymentMethodsManager />
-        <section class="rounded-3xl border border-ink/10 bg-card p-5 md:p-6">
+        <section class="rounded-2xl border border-ink/10 bg-card p-5 md:p-6">
           <h2 class="text-lg font-extrabold">Tema Warna Web Publik</h2>
           <div class="mt-4 space-y-3">
             <button type="button" class="flex w-full items-center justify-between gap-3 rounded-2xl border-2 p-4 text-left transition-colors" :class="form.active_palette === 'palette-1' ? 'border-primary bg-surface/60' : 'border-ink/10 hover:border-ink/25'" @click="preview('palette-1')">
@@ -175,7 +175,7 @@ async function out() {
           </div>
         </section>
 
-        <form class="space-y-3 rounded-3xl border border-ink/10 bg-card p-5 md:p-6" @submit.prevent="changePassword">
+        <form class="space-y-3 rounded-2xl border border-ink/10 bg-card p-5 md:p-6" @submit.prevent="changePassword">
           <h2 class="text-lg font-extrabold">Ganti Sandi Admin</h2>
           <p class="text-xs text-muted">Perubahan sandi langsung berlaku di D1 untuk login berikutnya.</p>
           <label class="block">
@@ -205,7 +205,7 @@ async function out() {
           <button class="btn btn-primary w-full !min-h-11 !rounded-xl" :disabled="pwSaving">{{ pwSaving ? 'Menyimpan…' : 'Simpan Sandi Baru' }}</button>
         </form>
 
-        <section class="rounded-3xl border border-ink/10 bg-card p-5 md:p-6">
+        <section class="rounded-2xl border border-ink/10 bg-card p-5 md:p-6">
           <h2 class="text-lg font-extrabold">Status PWA &amp; Keamanan</h2>
           <ul class="mt-3 space-y-1.5 text-sm text-muted">
             <li>• IndexedDB (Dexie.js): {{ cache.products }} produk · {{ cache.categories }} kategori tersimpan</li>

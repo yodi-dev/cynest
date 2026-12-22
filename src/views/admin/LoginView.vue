@@ -30,7 +30,7 @@ async function submit() {
 
 <template>
   <main class="grid min-h-dvh place-items-center bg-surface px-4 pt-[calc(env(safe-area-inset-top)+2rem)] pb-[calc(env(safe-area-inset-bottom)+2rem)] sm:px-6">
-    <div class="grid w-full max-w-[820px] overflow-hidden rounded-[20px] border border-ink/[0.08] bg-card md:min-h-[460px] md:grid-cols-[340px_1fr]">
+    <div class="grid w-full max-w-[820px] overflow-hidden rounded-2xl border border-ink/10 bg-card md:min-h-[460px] md:grid-cols-[340px_1fr]">
       <!-- Left Pine Panel (ADM-01) -->
       <div class="flex flex-col bg-primary p-7 text-white md:p-9">
         <div class="flex items-center gap-3">
@@ -41,7 +41,7 @@ async function submit() {
           </div>
         </div>
         <div class="mt-6">
-          <h1 class="text-[26px] font-extrabold leading-tight">Kelola Studio dari Satu perangkat.</h1>
+          <h1 class="text-[26px] font-extrabold leading-tight">Kelola Studio dari Satu Perangkat.</h1>
           <p class="mt-3 text-sm leading-relaxed text-white/80">
             Order keranjang, katalog bento, arus kas, dan konten web publik tersinkron otomatis.
           </p>

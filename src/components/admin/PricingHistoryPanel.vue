@@ -52,7 +52,7 @@ async function remove(c: PriceCalculation) {
 
     <p v-if="err" role="alert" class="rounded-xl bg-red-100 p-3 text-sm font-semibold text-red-800">{{ err }}</p>
 
-    <div v-if="!filtered.length" class="rounded-3xl border border-dashed border-ink/15 bg-card p-8 text-center">
+    <div v-if="!filtered.length" class="rounded-2xl border border-dashed border-ink/15 bg-card p-8 text-center">
       <p class="font-bold">Belum ada riwayat kalkulasi</p>
       <p class="mt-1 text-sm text-muted">Simpan hasil perhitungan dari tab <b>Hitung</b> supaya mudah dipakai ulang kapan saja.</p>
     </div>

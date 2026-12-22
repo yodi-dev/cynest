@@ -73,7 +73,7 @@ async function remove(m: PaymentMethod) {
 </script>
 
 <template>
-  <section class="rounded-3xl border border-ink/10 bg-card p-5 md:p-6">
+  <section class="rounded-2xl border border-ink/10 bg-card p-5 md:p-6">
     <div class="flex items-center justify-between gap-3">
       <h2 class="text-lg font-extrabold">Metode Pembayaran</h2>
       <button v-if="!form" type="button" class="btn btn-primary !min-h-9 !rounded-xl !text-xs" @click="form = blank(); msg = err = ''">+ Tambah</button>

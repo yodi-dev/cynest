@@ -394,7 +394,7 @@ async function copyWaQuote() {
       </option>
     </datalist>
 
-    <header class="space-y-3 lg:flex lg:flex-wrap lg:items-center lg:justify-between lg:gap-4 lg:space-y-0">
+    <header class="space-y-3 border-b border-ink/10 pb-4 lg:flex lg:flex-wrap lg:items-center lg:justify-between lg:gap-4 lg:space-y-0">
       <div class="flex items-center justify-between gap-2 lg:hidden">
         <RouterLink to="/admin/pengaturan" class="btn btn-outline !min-h-10 !rounded-xl !px-3.5 !text-xs">← Pengaturan</RouterLink>
         <button v-if="activeTab === 'calc'" type="button" class="btn btn-ghost !min-h-10 !rounded-xl !px-3.5 !text-xs" @click="confirmReset">+ Baru</button>
@@ -455,7 +455,7 @@ async function copyWaQuote() {
         <!-- Kolom Kiri: Form Input -->
         <div class="min-w-0 space-y-4 sm:space-y-5">
           <!-- Info Pesanan -->
-          <section class="rounded-3xl border border-ink/10 bg-card p-4 sm:p-5">
+          <section class="rounded-2xl border border-ink/10 bg-card p-4 sm:p-5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h2 class="text-base font-extrabold sm:text-lg">Info Pesanan</h2>
               <span v-if="currentId" class="eyebrow rounded-full bg-primary/10 px-2.5 py-0.5 text-primary">Sedang Edit Riwayat</span>
@@ -477,7 +477,7 @@ async function copyWaQuote() {
           </section>
 
           <!-- 1. Data Bahan -->
-          <section class="rounded-3xl border border-ink/10 bg-card p-4 sm:p-5">
+          <section class="rounded-2xl border border-ink/10 bg-card p-4 sm:p-5">
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0">
                 <h2 class="text-base font-extrabold sm:text-lg">1. Data Bahan</h2>
@@ -634,7 +634,7 @@ async function copyWaQuote() {
           </section>
 
           <!-- 2. Mesin / Operasional -->
-          <section class="rounded-3xl border border-ink/10 bg-card p-4 sm:p-5">
+          <section class="rounded-2xl border border-ink/10 bg-card p-4 sm:p-5">
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0">
                 <h2 class="text-base font-extrabold sm:text-lg">2. Mesin &amp; Operasional</h2>
@@ -714,7 +714,7 @@ async function copyWaQuote() {
           </section>
 
           <!-- 3. Tenaga & Jasa Desain -->
-          <section class="rounded-3xl border border-ink/10 bg-card p-4 sm:p-5">
+          <section class="rounded-2xl border border-ink/10 bg-card p-4 sm:p-5">
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div class="min-w-0">
                 <h2 class="text-base font-extrabold sm:text-lg">3. Tenaga &amp; Jasa Desain</h2>
@@ -763,7 +763,7 @@ async function copyWaQuote() {
           </section>
 
           <!-- 4. Biaya Tambahan (Opsional) -->
-          <section class="rounded-3xl border border-ink/10 bg-card p-4 sm:p-5">
+          <section class="rounded-2xl border border-ink/10 bg-card p-4 sm:p-5">
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0">
                 <h2 class="text-base font-extrabold sm:text-lg">4. Biaya Tambahan <span class="text-xs font-semibold text-muted">(Opsional)</span></h2>
@@ -772,7 +772,10 @@ async function copyWaQuote() {
               <button type="button" class="btn btn-outline !min-h-10 shrink-0 !rounded-xl !px-3.5 !text-xs sm:!min-h-9 sm:!px-3" @click="items.extras.push(newExtraRow())">+ Biaya</button>
             </div>
 
-            <div v-if="items.extras.length" class="mt-3 space-y-2.5">
+            <p v-if="!items.extras.length" class="mt-3 rounded-2xl bg-surface p-4 text-center text-sm text-muted">
+              Belum ada biaya tambahan. Klik <b>+ Biaya</b> bila diperlukan.
+            </p>
+            <div v-else class="mt-3 space-y-2.5">
               <div v-for="(row, idx) in items.extras" :key="row.id" class="space-y-2.5 rounded-2xl border border-ink/10 bg-surface p-3.5">
                 <div class="flex items-center gap-2">
                   <input v-model="row.name" type="text" maxlength="80" class="input min-w-0 flex-1 bg-card text-base font-semibold md:text-sm" placeholder="mis. Buffer Reject / Box Packing" aria-label="Nama biaya tambahan" />
@@ -796,7 +799,7 @@ async function copyWaQuote() {
           </section>
 
           <!-- 5. Target Margin / Markup & Pembulatan -->
-          <section class="rounded-3xl border border-ink/10 bg-card p-4 sm:p-5">
+          <section class="rounded-2xl border border-ink/10 bg-card p-4 sm:p-5">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 class="text-base font-extrabold sm:text-lg">5. Target Laba &amp; Pembulatan</h2>
@@ -865,7 +868,7 @@ async function copyWaQuote() {
           </section>
 
           <!-- Simulasi Tier Qty -->
-          <section class="min-w-0 overflow-hidden rounded-3xl border border-ink/10 bg-card p-4 sm:p-5">
+          <section class="min-w-0 overflow-hidden rounded-2xl border border-ink/10 bg-card p-4 sm:p-5">
             <h2 class="text-base font-extrabold sm:text-lg">Simulasi Harga per Jumlah Pesanan</h2>
             <p class="mt-0.5 text-xs text-muted">Geser tabel ke samping di layar kecil untuk melihat semua kolom.</p>
             <div class="mt-3 max-w-full overflow-x-auto">
@@ -902,7 +905,7 @@ async function copyWaQuote() {
 
         <!-- Kolom Kanan: Sticky Ringkasan Output -->
         <aside id="pricing-summary" class="min-w-0 scroll-mt-20 space-y-3 lg:sticky lg:top-5">
-          <section class="rounded-3xl border border-ink/10 bg-primary p-4 text-white shadow-sm md:p-5">
+          <section class="rounded-2xl border border-ink/10 bg-primary p-4 text-white shadow-sm md:p-5">
             <div class="flex items-center justify-between gap-2">
               <p class="eyebrow text-white/75">Rekomendasi Harga Jual</p>
               <span v-if="overrideUnitPrice !== ''" class="rounded-full bg-amber-300 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-ink">
@@ -954,7 +957,7 @@ async function copyWaQuote() {
             </div>
           </section>
 
-          <section class="rounded-3xl border border-ink/10 bg-card p-4 md:p-5">
+          <section class="rounded-2xl border border-ink/10 bg-card p-4 md:p-5">
             <h2 class="text-base font-extrabold">Rincian Biaya (HPP)</h2>
             <div class="mt-2.5 space-y-1.5 text-sm tabular">
               <div class="flex justify-between">

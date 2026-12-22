@@ -23,6 +23,8 @@ const finalPriceInput = ref<number | ''>('')
 const addressInput = ref('')
 const shippingInput = ref<number>(0)
 const savedShipMsg = ref('')
+const savedPriceMsg = ref('')
+const actionErr = ref('')
 
 const payDlg = ref<HTMLDialogElement>()
 const payAmount = ref<number>(0)
@@ -63,9 +65,12 @@ onMounted(load)
 async function setStatus(st: ProductionStatus) {
   if (!order.value || saving.value) return
   saving.value = true
+  actionErr.value = ''
   try {
     const updated = await orderRepository.update(order.value.id, { production_status: st })
     order.value = { ...order.value, ...updated }
+  } catch (e) {
+    actionErr.value = e instanceof Error ? e.message : 'Gagal memperbarui status order'
   } finally {
     saving.value = false
   }
@@ -100,9 +105,12 @@ async function deleteOrder() {
     return
   }
   saving.value = true
+  actionErr.value = ''
   try {
     await orderRepository.remove(order.value.id)
     router.replace('/admin/order')
+  } catch (e) {
+    actionErr.value = e instanceof Error ? e.message : 'Gagal menghapus order'
   } finally {
     saving.value = false
   }
@@ -111,10 +119,15 @@ async function deleteOrder() {
 async function saveFinalPrice() {
   if (!order.value || saving.value) return
   saving.value = true
+  actionErr.value = ''
+  savedPriceMsg.value = ''
   try {
     const val = finalPriceInput.value === '' ? null : Number(finalPriceInput.value)
     const updated = await orderRepository.update(order.value.id, { total_amount: val })
     order.value = { ...order.value, ...updated }
+    savedPriceMsg.value = 'Harga final tersimpan.'
+  } catch (e) {
+    actionErr.value = e instanceof Error ? e.message : 'Gagal menyimpan harga final'
   } finally {
     saving.value = false
   }
@@ -123,6 +136,7 @@ async function saveFinalPrice() {
 async function saveShippingInfo() {
   if (!order.value || saving.value) return
   saving.value = true
+  actionErr.value = ''
   savedShipMsg.value = ''
   try {
     const updated = await orderRepository.update(order.value.id, {
@@ -131,6 +145,8 @@ async function saveShippingInfo() {
     })
     order.value = { ...order.value, ...updated }
     savedShipMsg.value = 'Alamat & ongkir tersimpan.'
+  } catch (e) {
+    actionErr.value = e instanceof Error ? e.message : 'Gagal menyimpan alamat & ongkir'
   } finally {
     saving.value = false
   }
@@ -196,7 +212,7 @@ const remaining = computed(() => {
     </EmptyState>
 
     <template v-else>
-      <header class="flex flex-wrap items-center justify-between gap-3">
+      <header class="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 pb-4">
         <div class="flex flex-wrap items-center gap-3">
           <RouterLink to="/admin/order" class="btn btn-outline !min-h-10 !rounded-xl !px-3.5 !text-xs">← Kembali ke Daftar Order</RouterLink>
           <h1 class="text-xl font-extrabold md:text-2xl">{{ order.order_code }} · {{ order.customer_name }}</h1>
@@ -210,6 +226,10 @@ const remaining = computed(() => {
           <a :href="waCustomerHref" target="_blank" rel="noopener noreferrer" class="btn btn-lime !min-h-10 !rounded-xl !text-xs">Chat WA Customer ↗</a>
         </div>
       </header>
+
+      <Transition name="ui-pop">
+        <p v-if="actionErr" role="alert" class="rounded-xl bg-red-100 px-4 py-2.5 text-sm font-semibold text-red-800">{{ actionErr }}</p>
+      </Transition>
 
       <div v-if="order.production_status === 'batal'" role="status" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-amber-100 px-4 py-3 text-sm font-semibold text-amber-900">
         <span>Order ini diarsipkan (Batal) dan tidak dihitung dalam laporan Keuangan.</span>
@@ -310,6 +330,7 @@ const remaining = computed(() => {
                   <NumberInput id="final-price" v-model="finalPriceInput" min="0" class="input !min-h-10 !rounded-xl font-bold tabular" placeholder="245000" />
                   <button type="button" :disabled="saving" class="btn btn-outline !min-h-10 !rounded-xl !px-4 !text-xs" @click="saveFinalPrice">Simpan</button>
                 </div>
+                <p v-if="savedPriceMsg" role="status" class="mt-1 text-xs font-semibold text-success">{{ savedPriceMsg }}</p>
               </div>
               <div class="flex justify-between border-t border-ink/10 pt-3">
                 <span class="text-muted">Sudah Dibayar (Keuangan)</span>

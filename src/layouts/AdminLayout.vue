@@ -11,17 +11,21 @@ const route = useRoute()
 const online = useOnline()
 const orderBadge = ref(0)
 const catalogBadge = ref(0)
+let lastBadgeRefresh = 0
 const nav = computed(() => [
-  { to: '/admin', label: 'Ringkasan', exact: true, badge: 0 },
-  { to: '/admin/order', label: 'Order', badge: orderBadge.value },
-  { to: '/admin/katalog', label: 'Katalog', badge: catalogBadge.value },
-  { to: '/admin/keuangan', label: 'Keuangan', badge: 0 },
-  { to: '/admin/konten', label: 'Konten Web', badge: 0 },
-  { to: '/admin/kalkulator', label: 'Kalkulator', badge: 0 },
-  { to: '/admin/pengaturan', label: 'Pengaturan', badge: 0 },
+  { to: '/admin', label: 'Ringkasan', exact: true, badge: 0, dividerBefore: false },
+  { to: '/admin/order', label: 'Order', badge: orderBadge.value, dividerBefore: false },
+  { to: '/admin/katalog', label: 'Katalog', badge: catalogBadge.value, dividerBefore: false },
+  { to: '/admin/keuangan', label: 'Keuangan', badge: 0, dividerBefore: false },
+  { to: '/admin/konten', label: 'Konten Web', badge: 0, dividerBefore: false },
+  { to: '/admin/kalkulator', label: 'Kalkulator', badge: 0, dividerBefore: true },
+  { to: '/admin/pengaturan', label: 'Pengaturan', badge: 0, dividerBefore: false },
 ])
 
-async function refreshBadges() {
+async function refreshBadges(force = false) {
+  const now = Date.now()
+  if (!force && now - lastBadgeRefresh < 5000) return
+  lastBadgeRefresh = now
   try {
     const [orders, cat] = await Promise.all([orderRepository.list({ sort: 'newest' }).catch(() => []), loadAdminCatalog()])
     orderBadge.value = orders.filter((o) => o.production_status !== 'selesai' && o.production_status !== 'batal').length
@@ -34,13 +38,13 @@ async function refreshBadges() {
 watch(
   () => route.fullPath,
   () => {
-    void refreshBadges()
+    void refreshBadges(false)
   },
 )
 
 onMounted(async () => {
   startSyncEngine()
-  await refreshBadges()
+  await refreshBadges(true)
 })
 </script>
 
@@ -53,10 +57,13 @@ onMounted(async () => {
         <div><p class="font-display text-base font-bold leading-tight">CYNEST</p><p class="text-xs text-white/70">Studio Admin</p></div>
       </div>
       <nav class="mt-6 flex flex-col gap-1.5" aria-label="Dashboard">
-        <RouterLink v-for="i in nav" :key="i.to" :to="i.to" :exact-active-class="i.exact ? 'nav-on' : ''" :active-class="i.exact ? '' : 'nav-on'" class="flex min-h-11 items-center justify-between rounded-xl px-3.5 text-sm font-semibold text-white/90 transition-colors hover:bg-white/10">
-          {{ i.label }}
-          <span v-if="i.badge" class="badge-n rounded-full bg-primary-deep px-2 py-0.5 text-[11px] font-bold text-highlight">{{ i.badge }}</span>
-        </RouterLink>
+        <template v-for="i in nav" :key="i.to">
+          <div v-if="i.dividerBefore" class="my-2 border-t border-white/15" aria-hidden="true"></div>
+          <RouterLink :to="i.to" :exact-active-class="i.exact ? 'nav-on' : ''" :active-class="i.exact ? '' : 'nav-on'" class="flex min-h-11 items-center justify-between rounded-xl px-3.5 text-sm font-semibold text-white/90 transition-colors hover:bg-white/10">
+            {{ i.label }}
+            <span v-if="i.badge" class="badge-n rounded-full bg-primary-deep px-2 py-0.5 text-[11px] font-bold text-highlight">{{ i.badge }}</span>
+          </RouterLink>
+        </template>
       </nav>
     </aside>
 

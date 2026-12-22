@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import NumberInput from '@/components/ui/NumberInput.vue'
 import { computed, onMounted, ref, watch } from 'vue'
+import { RouterLink } from 'vue-router'
 import { confirmDialog } from '@/composables/useConfirm'
 import { usePaymentMethods } from '@/composables/usePaymentMethods'
 import type { FinanceSummary, Transaction } from '@shared/types'
@@ -140,37 +141,44 @@ async function removeTx(t: Transaction) {
   ) {
     return
   }
-  await transactionRepository.remove(t.id)
-  await load()
+  try {
+    await transactionRepository.remove(t.id)
+    await load()
+  } catch (e) {
+    err.value = e instanceof Error ? e.message : 'Gagal menghapus transaksi'
+  }
 }
 </script>
 
 <template>
   <div class="space-y-5">
-    <header class="space-y-3 md:flex md:items-center md:justify-between md:gap-4 md:space-y-0">
+    <header class="space-y-3 border-b border-ink/10 pb-4 md:flex md:items-center md:justify-between md:gap-4 md:space-y-0">
       <div>
         <h1 class="text-2xl font-extrabold md:text-3xl">Keuangan Studio</h1>
-        <div class="mt-2 flex items-center gap-2 text-sm text-muted">
-          <span class="shrink-0 font-semibold">Periode:</span>
-          <div class="flex w-full items-center justify-between rounded-xl border border-ink/10 bg-card p-0.5 sm:inline-flex sm:w-auto">
-            <button type="button" class="grid min-h-10 min-w-10 place-items-center rounded-lg text-base font-bold text-ink hover:bg-surface" aria-label="Bulan sebelumnya" @click="shiftMonth(-1)">‹</button>
-            <span class="min-w-[132px] px-2 text-center text-xs font-bold text-ink">{{ monthLabel }}</span>
-            <button type="button" class="grid min-h-10 min-w-10 place-items-center rounded-lg text-base font-bold text-ink hover:bg-surface" aria-label="Bulan berikutnya" @click="shiftMonth(1)">›</button>
-          </div>
-        </div>
+        <p class="mt-0.5 text-xs text-muted sm:text-sm">Arus kas, omzet &amp; estimasi laba bersih studio</p>
       </div>
       <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-        <button type="button" class="btn btn-primary w-full !min-h-11 !rounded-xl !text-xs sm:order-last sm:w-auto sm:!min-h-10" @click="openModal('expense')">+ Catat Transaksi</button>
+        <button type="button" class="btn btn-primary w-full !min-h-10 !rounded-xl !px-4 !text-xs sm:order-last sm:w-auto" @click="openModal('expense')">+ Catat Transaksi</button>
         <div class="grid grid-cols-2 gap-2 sm:flex">
-          <button type="button" :disabled="exporting !== null" class="btn btn-outline w-full !min-h-10 !rounded-xl !text-xs sm:w-auto" @click="exportFile('csv')">
+          <button type="button" :disabled="exporting !== null" class="btn btn-outline w-full !min-h-10 !rounded-xl !px-4 !text-xs sm:w-auto" @click="exportFile('csv')">
             {{ exporting === 'csv' ? 'Mengunduh…' : 'Export CSV' }}
           </button>
-          <button type="button" :disabled="exporting !== null" class="btn btn-outline w-full !min-h-10 !rounded-xl !text-xs sm:w-auto" @click="exportFile('json')">
+          <button type="button" :disabled="exporting !== null" class="btn btn-outline w-full !min-h-10 !rounded-xl !px-4 !text-xs sm:w-auto" @click="exportFile('json')">
             {{ exporting === 'json' ? 'Mengunduh…' : 'Export JSON' }}
           </button>
         </div>
       </div>
     </header>
+
+    <!-- Kontrol Periode (di bawah header, rata kanan) -->
+    <div class="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
+      <span class="text-xs font-semibold text-muted">Periode laporan:</span>
+      <div class="flex w-full items-center justify-between rounded-xl border border-ink/10 bg-card p-0.5 sm:inline-flex sm:w-auto">
+        <button type="button" class="grid min-h-10 min-w-10 place-items-center rounded-lg text-base font-bold text-ink hover:bg-surface sm:min-h-9 sm:min-w-9" aria-label="Bulan sebelumnya" @click="shiftMonth(-1)">‹</button>
+        <span class="min-w-[132px] px-2 text-center text-xs font-bold text-ink">{{ monthLabel }}</span>
+        <button type="button" class="grid min-h-10 min-w-10 place-items-center rounded-lg text-base font-bold text-ink hover:bg-surface sm:min-h-9 sm:min-w-9" aria-label="Bulan berikutnya" @click="shiftMonth(1)">›</button>
+      </div>
+    </div>
 
     <!-- 3 KPI Cards -->
     <div class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
@@ -212,13 +220,16 @@ async function removeTx(t: Transaction) {
             <p class="eyebrow" :class="t.type === 'income' ? 'text-primary' : 'text-danger'">
               {{ t.type === 'income' ? 'Pemasukan' : 'Pengeluaran' }} · {{ t.transaction_date }} · {{ t.category }}
             </p>
-            <p class="mt-0.5 text-sm font-bold text-ink">{{ t.description || t.category }} <span class="font-normal text-muted">· {{ t.payment_method }}</span></p>
+            <p class="mt-0.5 text-sm font-bold text-ink">
+              {{ t.description || t.category }} <span class="font-normal text-muted">· {{ t.payment_method }}</span>
+              <RouterLink v-if="t.order_id" :to="`/admin/order/${t.order_id}`" class="ml-2 whitespace-nowrap text-xs font-bold text-primary hover:underline">Lihat Order →</RouterLink>
+            </p>
           </div>
           <div class="flex items-center gap-3">
             <span class="font-display text-base font-extrabold tabular" :class="t.type === 'income' ? 'text-primary' : 'text-danger'">
               {{ t.type === 'income' ? '+' : '-' }} {{ formatRp(t.amount) }}
             </span>
-            <button type="button" class="min-h-10 rounded-full bg-red-100 px-3.5 text-xs font-semibold text-red-700" @click="removeTx(t)">Hapus</button>
+            <button type="button" class="min-h-10 rounded-xl bg-red-100 px-3.5 text-xs font-bold text-red-700 hover:bg-red-200 sm:min-h-9" @click="removeTx(t)">Hapus</button>
           </div>
         </li>
       </ul>

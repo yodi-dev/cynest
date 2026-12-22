@@ -83,12 +83,12 @@ async function save() {
 
 <template>
   <form class="space-y-4 sm:space-y-5" @submit.prevent="save">
-    <header class="flex flex-wrap items-center justify-between gap-3">
+    <header class="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 pb-4">
       <div>
         <h1 class="text-2xl font-extrabold md:text-3xl">Konten Web Publik</h1>
-        <p class="mt-0.5 text-sm text-muted">Kelola status buka, teks Beranda, karya unggulan &amp; foto workshop</p>
+        <p class="mt-0.5 text-xs text-muted sm:text-sm">Kelola status buka, teks Beranda, karya unggulan &amp; foto workshop</p>
       </div>
-      <button type="submit" :disabled="saving" class="btn btn-primary hidden !min-h-11 !rounded-xl sm:inline-flex">
+      <button type="submit" :disabled="saving" class="btn btn-primary hidden !min-h-10 !rounded-xl !px-4 !text-xs sm:inline-flex">
         {{ saving ? 'Menyimpan…' : 'Simpan & Tayangkan' }}
       </button>
     </header>
