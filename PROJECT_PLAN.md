@@ -114,6 +114,6 @@ Tidak ada *override* stack; seluruh komponen mengikuti *Default Tech Stack* agar
 
 ## 5. Status & Langkah Selanjutnya
 
-> **Status Saat Ini (`v0.11.0`):** **Fase 1 – Fase 4 & Fase 6 selesai.** Domain `https://cynest.my.id` sudah aktif beserta SEO teknis, fitur **Ganti Sandi Admin**, sistem **Motion & Micro-Interactions**, halaman **Tentang Studio** (`/tentang`), optimasi Mobile & iOS PWA, modul **Kalkulator Harga & HPP** (`/admin/kalkulator`), **Modal Preview Katalog Admin**, serta **polish menyeluruh UI Admin** (divider header seragam, toolbar Order tanpa filter tanggal, standar radius `rounded-2xl` & tombol aksi/hapus, filter Dashboard *"Order Perlu Tindakan"*, tautan order di Buku Kas, filter bulan rata kanan, divider & throttle badge sidebar, serta error-handling & helper `orderStatus`).
+> **Status Saat Ini (`v0.12.0`):** **Fase 1 – Fase 4 & Fase 6 selesai.** Domain `https://cynest.my.id` sudah aktif beserta SEO teknis, fitur **Ganti Sandi Admin**, sistem **Motion & Micro-Interactions**, halaman **Tentang Studio** (`/tentang`), optimasi Mobile & iOS PWA, modul **Kalkulator Harga & HPP** (`/admin/kalkulator`), **Modal Preview Katalog Admin**, polish menyeluruh UI Admin, serta **bottom sheet menu `Lainnya`** (Konten Web, Kalkulator Harga, Pengaturan) & **badge status operasional di top bar mobile/tablet**.
 
 Langkah berikutnya adalah melanjutkan **Fase 5** (QA end-to-end, uji PWA & mode offline iPad/mobile, audit keamanan, performa Lighthouse) serta **Fase 7** (Smoke Test menyeluruh di domain produksi `https://cynest.my.id`).
