@@ -87,7 +87,11 @@ const statusText = (o: Order) => orderStatusLabel(o, { short: true })
         <p class="mt-0.5 text-xs text-muted sm:text-sm">{{ todayLabel }} · {{ settings.address }}</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <RouterLink to="/admin/konten" class="eyebrow inline-flex min-h-10 items-center rounded-full bg-emerald-100 px-3.5 text-emerald-800">
+        <RouterLink
+          to="/admin/konten"
+          class="eyebrow hidden min-h-10 items-center rounded-full px-3.5 lg:inline-flex"
+          :class="settings.operational_status === 'FULL SLOT' ? 'bg-amber-100 text-amber-800' : settings.operational_status === 'TUTUP' ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-800'"
+        >
           Status: {{ settings.operational_status }}
         </RouterLink>
         <RouterLink to="/admin/keuangan" class="btn btn-outline !min-h-10 !rounded-xl !border !border-ink/15 !px-4 !text-xs !font-bold">+ Catat Transaksi</RouterLink>

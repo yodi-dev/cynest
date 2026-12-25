@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { RouterLink } from 'vue-router'
 import NumberInput from '@/components/ui/NumberInput.vue'
 import Skeleton from '@/components/ui/Skeleton.vue'
 import PricingHistoryPanel from '@/components/admin/PricingHistoryPanel.vue'
@@ -395,13 +394,12 @@ async function copyWaQuote() {
     </datalist>
 
     <header class="space-y-3 border-b border-ink/10 pb-4 lg:flex lg:flex-wrap lg:items-center lg:justify-between lg:gap-4 lg:space-y-0">
-      <div class="flex items-center justify-between gap-2 lg:hidden">
-        <RouterLink to="/admin/pengaturan" class="btn btn-outline !min-h-10 !rounded-xl !px-3.5 !text-xs">← Pengaturan</RouterLink>
-        <button v-if="activeTab === 'calc'" type="button" class="btn btn-ghost !min-h-10 !rounded-xl !px-3.5 !text-xs" @click="confirmReset">+ Baru</button>
-      </div>
-      <div class="min-w-0">
-        <h1 class="text-2xl font-extrabold leading-tight md:text-3xl">Kalkulator Harga</h1>
-        <p class="mt-0.5 text-xs text-muted md:text-sm">Hitung HPP, rekomendasi harga jual, pembulatan &amp; estimasi laba</p>
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h1 class="text-2xl font-extrabold leading-tight md:text-3xl">Kalkulator Harga</h1>
+          <p class="mt-0.5 text-xs text-muted md:text-sm">Hitung HPP, rekomendasi harga jual, pembulatan &amp; estimasi laba</p>
+        </div>
+        <button v-if="activeTab === 'calc'" type="button" class="btn btn-ghost !min-h-10 shrink-0 !rounded-xl !px-3.5 !text-xs lg:hidden" @click="confirmReset">+ Baru</button>
       </div>
       <div class="flex flex-wrap items-center gap-2.5 lg:justify-end">
         <!-- Tabs -->
