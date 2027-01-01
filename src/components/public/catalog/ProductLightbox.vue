@@ -4,6 +4,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { mediaUrl } from '@/lib/api'
 import { formatPriceRange, formatEstimate } from '@/lib/format'
 import { closeDialog, openDialog } from '@/lib/motion'
+import { trackAddToCart } from '@/lib/metaPixel'
 import { useCart } from '@/composables/useCart'
 import type { Category, Product } from '@shared/types'
 
@@ -49,6 +50,15 @@ function requestClose(after?: () => void) {
 function addToCart(openCart = false) {
   const p = product.value
   cart.add({ productId: p.id, slug: p.slug, name: p.name, image: p.images[0] ?? null, quantity: qty.value, notes: notes.value.trim(), priceMin: p.price_min, priceMax: p.price_max, minQty: p.min_order_qty })
+  trackAddToCart({
+    content_name: p.name,
+    content_ids: [p.id],
+    content_type: 'product',
+    content_category: props.category?.name,
+    value: p.price_min * qty.value,
+    currency: 'IDR',
+    num_items: qty.value,
+  })
   added.value = true
   if (openCart) requestClose(() => { cart.open.value = true })
 }

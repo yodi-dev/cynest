@@ -15,7 +15,7 @@ const FIELD_LABELS: Record<string, string> = {
   min_order_qty: 'Min. order', name: 'Nama', notes: 'Catatan', operational_status: 'Status operasional', order_id: 'Order',
   payment_bank_info: 'Info rekening', payment_method: 'Metode pembayaran', price_max: 'Harga maks', price_min: 'Harga mulai',
   price_unit: 'Satuan harga', product_id: 'Produk', product_name: 'Nama barang', production_status: 'Status produksi', quantity: 'Jumlah', unit_price: 'Harga satuan',
-  reference_image_url: 'Gambar referensi', shipping_cost: 'Ongkir', sort_order: 'Urutan', specs: 'Spesifikasi',
+  reference_image_url: 'Gambar referensi', shipping_cost: 'Ongkir', shopee_url: 'Link toko Shopee', sort_order: 'Urutan', specs: 'Spesifikasi',
   studio_email: 'Email studio', studio_name: 'Nama studio', summary: 'Ringkasan', tagline: 'Tagline', title: 'Judul',
   total_amount: 'Total harga', transaction_date: 'Tanggal transaksi', type: 'Jenis', wa_checkout_template: 'Template pesan WA',
   whatsapp: 'Nomor WhatsApp', 'workshop_photos.hero': 'Foto hero', 'workshop_photos.fig1': 'Foto workshop 1',
@@ -66,4 +66,20 @@ export function mediaKey(v: unknown): string {
   const s = String(v ?? '')
   if (!MEDIA_KEY_RE.test(s) || s.includes('..')) throw new ValidationError('images', 'Key gambar tidak valid')
   return s
+}
+
+export function optionalHttpUrl(v: unknown, field: string, max = 300): string {
+  const raw = str(v, field, { max })
+  if (!raw) return ''
+  const candidate = /^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(raw) ? raw : `https://${raw}`
+  let url: URL
+  try {
+    url = new URL(candidate)
+  } catch {
+    throw new ValidationError(field, `${fieldLabel(field)} harus berupa tautan http/https yang valid`)
+  }
+  if ((url.protocol !== 'https:' && url.protocol !== 'http:') || !url.hostname.includes('.')) {
+    throw new ValidationError(field, `${fieldLabel(field)} harus berupa tautan http/https yang valid`)
+  }
+  return candidate
 }

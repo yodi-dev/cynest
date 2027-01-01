@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { useCatalog } from '@/composables/useCatalog'
 import { useCart } from '@/composables/useCart'
 import { useOnline } from '@/composables/useOnline'
+import { trackContact, trackShopeeClick } from '@/lib/metaPixel'
 import CartDrawer from '@/components/public/cart/CartDrawer.vue'
 import StatusNoticeModal from '@/components/public/StatusNoticeModal.vue'
 
@@ -14,6 +15,10 @@ const online = useOnline()
 const menu = ref(false)
 const wa = () => `https://wa.me/${settings.value.whatsapp}`
 const ig = () => `https://instagram.com/${settings.value.instagram}`
+const shopeeUrl = computed(() => {
+  const raw = settings.value.shopee_url?.trim() || ''
+  return /^https?:\/\//i.test(raw) ? raw : ''
+})
 </script>
 
 <template>
@@ -49,7 +54,7 @@ const ig = () => `https://instagram.com/${settings.value.instagram}`
 
         <nav class="flex items-center justify-end gap-5 text-[0.95rem]" aria-label="Sekunder">
           <RouterLink to="/tentang" class="hidden py-3 text-muted hover:text-primary md:block" active-class="font-bold !text-primary">Tentang Studio</RouterLink>
-          <a :href="wa()" target="_blank" rel="noopener noreferrer" class="py-2 font-bold text-primary">
+          <a :href="wa()" target="_blank" rel="noopener noreferrer" class="py-2 font-bold text-primary" @click="trackContact('header_wa')">
             <span class="md:hidden">WA ↗</span>
             <span class="hidden md:inline">WhatsApp ↗</span>
           </a>
@@ -118,7 +123,10 @@ const ig = () => `https://instagram.com/${settings.value.instagram}`
         </nav>
 
         <div class="mt-auto border-t border-ink/10 pt-4">
-          <a :href="wa()" target="_blank" rel="noopener noreferrer" class="btn btn-lime w-full">WhatsApp ↗</a>
+          <div class="flex flex-col gap-2">
+            <a :href="wa()" target="_blank" rel="noopener noreferrer" class="btn btn-lime w-full" @click="trackContact('drawer_wa')">WhatsApp ↗</a>
+            <a v-if="shopeeUrl" :href="shopeeUrl" target="_blank" rel="noopener noreferrer" class="btn btn-outline w-full" @click="trackShopeeClick('drawer_shopee')">Order via Shopee ↗</a>
+          </div>
           <p class="mt-3 text-center text-xs text-muted">{{ settings.address }} · @{{ settings.instagram }}</p>
         </div>
       </aside>
@@ -142,11 +150,16 @@ const ig = () => `https://instagram.com/${settings.value.instagram}`
           <div class="w-full md:w-auto">
             <p class="eyebrow mb-3 text-highlight md:text-right">[ Hubungi &amp; ikuti studio ]</p>
             <div class="grid grid-cols-2 gap-3 md:flex">
-              <a :href="wa()" target="_blank" rel="noopener noreferrer" class="btn btn-lime w-full md:w-auto">
+              <a :href="wa()" target="_blank" rel="noopener noreferrer" class="btn btn-lime w-full md:w-auto" @click="trackContact('footer_wa')">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
                 WhatsApp ↗
               </a>
-              <a :href="ig()" target="_blank" rel="noopener noreferrer" class="btn w-full border-white/30 bg-primary-deep text-white md:w-auto">
+              <a v-if="shopeeUrl" :href="shopeeUrl" target="_blank" rel="noopener noreferrer" class="btn w-full border-white bg-white text-ink hover:bg-surface md:w-auto" @click="trackShopeeClick('footer_shopee')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                <span class="sm:hidden">Shopee ↗</span>
+                <span class="hidden sm:inline">Order via Shopee ↗</span>
+              </a>
+              <a :href="ig()" target="_blank" rel="noopener noreferrer" class="btn w-full border-white/30 bg-primary-deep text-white md:w-auto" :class="shopeeUrl ? 'col-span-2 md:col-span-1' : ''">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
                 Instagram ↗
               </a>

@@ -11,7 +11,7 @@ export async function readCachedCatalog(): Promise<BootstrapPayload | null> {
     db.products.filter((p) => !p.deleted_at && p.is_active).sortBy('sort_order'),
   ])
   if (!s && !categories.length && !products.length) return null
-  return { settings: (s?.value as StudioSettings) ?? DEFAULT_SETTINGS, categories, products }
+  return { settings: { ...DEFAULT_SETTINGS, ...(s?.value as Partial<StudioSettings> | undefined) }, categories, products }
 }
 
 /** Ambil dari server lalu perbarui cache (data publik = hanya yang aktif). */

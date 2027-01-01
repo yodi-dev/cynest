@@ -133,6 +133,7 @@ export async function loadSettings(db: D1Database): Promise<StudioSettings> {
     tagline: map.tagline || DEFAULT_SETTINGS.tagline,
     whatsapp: map.whatsapp || DEFAULT_SETTINGS.whatsapp,
     instagram: map.instagram || DEFAULT_SETTINGS.instagram,
+    shopee_url: map.shopee_url || DEFAULT_SETTINGS.shopee_url,
     address: map.address || DEFAULT_SETTINGS.address,
     active_palette: map.active_palette === 'palette-2' ? 'palette-2' : 'palette-1',
     operational_status:

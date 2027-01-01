@@ -5,6 +5,7 @@ import { RouterLink } from 'vue-router'
 import { useHead } from '@unhead/vue'
 import { useCatalog } from '@/composables/useCatalog'
 import { api } from '@/lib/api'
+import { trackContact, trackLead } from '@/lib/metaPixel'
 import { SITE_NAME, SITE_URL, absoluteUrl } from '@/lib/seo'
 
 useHead({
@@ -93,6 +94,11 @@ async function submitBrief() {
     ].join('\n')
 
     confirmed.value = { orderCode: res.order_code, waMessage: msg }
+    trackLead({
+      content_name: 'Custom Order',
+      content_category: selectedMat.value,
+      num_items: quantity.value || 1,
+    })
   } catch (ex) {
     err.value = ex instanceof Error ? ex.message : 'Gagal mengirim brief custom'
   } finally {
@@ -116,7 +122,7 @@ async function submitBrief() {
         <pre class="mt-2 whitespace-pre-wrap font-sans text-sm leading-relaxed text-ink">{{ confirmed.waMessage }}</pre>
       </div>
       <div class="mt-6 flex flex-col gap-3 sm:flex-row-reverse">
-        <a :href="waLink" target="_blank" rel="noopener noreferrer" class="btn btn-primary flex-1 !rounded-2xl">Konfirmasi WhatsApp →</a>
+        <a :href="waLink" target="_blank" rel="noopener noreferrer" class="btn btn-primary flex-1 !rounded-2xl" @click="trackContact('custom_confirm_wa')">Konfirmasi WhatsApp →</a>
         <RouterLink to="/" class="btn btn-outline flex-1 !rounded-2xl">← Kembali ke Beranda</RouterLink>
       </div>
     </section>

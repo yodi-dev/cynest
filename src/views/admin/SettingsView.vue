@@ -40,7 +40,17 @@ function preview(p: StudioSettings['active_palette']) {
   document.documentElement.dataset.palette = p
 }
 
+function normalizeShopeeUrl() {
+  const raw = form.value.shopee_url.trim()
+  if (!raw) {
+    form.value.shopee_url = ''
+    return
+  }
+  form.value.shopee_url = /^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(raw) ? raw : `https://${raw}`
+}
+
 async function save() {
+  normalizeShopeeUrl()
   saving.value = true
   msg.value = ''
   err.value = ''
@@ -110,6 +120,19 @@ async function out() {
           <label class="block"><span class="text-xs font-semibold text-muted">No. WhatsApp Order (62…)</span><input v-model="form.whatsapp" class="input mt-1 font-semibold" inputmode="tel" required /></label>
           <label class="block"><span class="text-xs font-semibold text-muted">Instagram (tanpa @)</span><input v-model="form.instagram" class="input mt-1 font-semibold" maxlength="40" /></label>
         </div>
+        <label class="block">
+          <span class="text-xs font-semibold text-muted">Link Toko Shopee (Opsional)</span>
+          <input
+            v-model="form.shopee_url"
+            type="url"
+            inputmode="url"
+            class="input mt-1"
+            maxlength="300"
+            placeholder="https://shopee.co.id/namatoko (kosongkan jika belum ada)"
+            @blur="normalizeShopeeUrl"
+          />
+          <span class="mt-1 block text-xs text-muted">Jika diisi, tombol “Order via Shopee” otomatis muncul di beranda &amp; footer.</span>
+        </label>
         <label class="block"><span class="text-xs font-semibold text-muted">Domisili Workshop</span><input v-model="form.address" class="input mt-1" maxlength="160" /></label>
         <div class="grid gap-3 sm:grid-cols-2">
           <label class="block"><span class="text-xs font-semibold text-muted">Email Studio (Invoice)</span><input v-model="form.studio_email" type="email" class="input mt-1" maxlength="120" /></label>

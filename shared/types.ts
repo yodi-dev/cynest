@@ -12,6 +12,7 @@ export interface StudioSettings {
   tagline: string
   whatsapp: string // digits, format 62...
   instagram: string // tanpa @
+  shopee_url: string
   address: string
   active_palette: 'palette-1' | 'palette-2'
   operational_status: OperationalStatus
@@ -174,6 +175,7 @@ export const DEFAULT_SETTINGS: StudioSettings = {
   tagline: 'Same spirit, different forms.',
   whatsapp: '6281228699985',
   instagram: 'cynest.std',
+  shopee_url: '',
   address: 'Wanayasa, Banjarnegara · Jawa Tengah',
   active_palette: 'palette-1',
   operational_status: 'OPEN ORDER',

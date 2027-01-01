@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { checkSession } from '@/composables/useAuth'
+import { isAdminPath, trackPageView, trackViewContent } from '@/lib/metaPixel'
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -44,5 +45,14 @@ export const router = createRouter({
 router.beforeEach(async (to) => {
   if (to.meta.requiresAuth && !(await checkSession())) {
     return { name: 'admin-login', query: { next: to.fullPath } }
+  }
+})
+
+router.afterEach((to, from, failure) => {
+  if (failure) return
+  if (to.meta.admin || isAdminPath(to.path)) return
+  trackPageView()
+  if (to.name === 'catalog' && !to.params.slug && from.name !== 'catalog') {
+    trackViewContent({ content_name: 'Katalog Produk', content_type: 'product_group' })
   }
 })

@@ -8,6 +8,7 @@ import { mediaUrl } from '@/lib/api'
 import { vReveal } from '@/lib/motion'
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL, absoluteUrl } from '@/lib/seo'
 import { formatEstimate, formatShort } from '@/lib/format'
+import { trackViewContent } from '@/lib/metaPixel'
 import ProductLightbox from '@/components/public/catalog/ProductLightbox.vue'
 import Skeleton from '@/components/ui/Skeleton.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
@@ -39,6 +40,28 @@ const byCat = computed(() => {
 const openProduct = computed(() => products.value.find((p) => p.slug === route.params.slug))
 const openCategory = computed(() => categories.value.find((c) => c.id === openProduct.value?.category_id))
 const siblings = computed(() => (openProduct.value ? products.value.filter((p) => p.category_id === openProduct.value!.category_id) : []))
+
+let lastViewedProductId: string | null = null
+watch(
+  openProduct,
+  (p) => {
+    if (!p) {
+      lastViewedProductId = null
+      return
+    }
+    if (p.id === lastViewedProductId) return
+    lastViewedProductId = p.id
+    trackViewContent({
+      content_name: p.name,
+      content_ids: [p.id],
+      content_type: 'product',
+      content_category: openCategory.value?.name,
+      value: p.price_min,
+      currency: 'IDR',
+    })
+  },
+  { immediate: true },
+)
 
 useHead({
   title: computed(() => (openProduct.value ? `${openProduct.value.name} — Cynest Creative Studio` : 'Katalog Produk — Cynest Creative Studio')),

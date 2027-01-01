@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { useCatalog } from '@/composables/useCatalog'
+import { trackContact } from '@/lib/metaPixel'
 import { closeDialog, openDialog } from '@/lib/motion'
 
 const { settings } = useCatalog()
@@ -69,7 +70,7 @@ function dismiss() {
         <button type="button" class="btn btn-outline flex-1 !min-h-11 !rounded-xl !text-sm" @click="dismiss">
           {{ isClosed ? 'Lihat Katalog' : 'Mengerti, Lanjutkan' }}
         </button>
-        <a :href="waHref" target="_blank" rel="noopener noreferrer" class="btn btn-primary flex-1 !min-h-11 !rounded-xl !text-sm" @click="dismiss">
+        <a :href="waHref" target="_blank" rel="noopener noreferrer" class="btn btn-primary flex-1 !min-h-11 !rounded-xl !text-sm" @click="trackContact('status_notice_wa'); dismiss()">
           {{ isClosed ? 'Tanya via WA ↗' : 'Konsultasi WA ↗' }}
         </a>
       </div>

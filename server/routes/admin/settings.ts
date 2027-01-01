@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import type { AppContext } from '../../env'
 import { loadSettings, nowIso } from '../../lib/mappers'
-import { str, ValidationError } from '../../lib/validate'
+import { optionalHttpUrl, str, ValidationError } from '../../lib/validate'
 
 export const settingsRoutes = new Hono<AppContext>()
 
@@ -34,6 +34,7 @@ settingsRoutes.put('/', async (c) => {
     tagline: b.tagline !== undefined ? str(b.tagline, 'tagline', { max: 120 }) : cur.tagline,
     whatsapp: wa.startsWith('0') ? '62' + wa.slice(1) : wa,
     instagram: (b.instagram !== undefined ? str(b.instagram, 'instagram', { max: 40 }) : cur.instagram).replace(/^@/, ''),
+    shopee_url: b.shopee_url !== undefined ? optionalHttpUrl(b.shopee_url, 'shopee_url', 300) : cur.shopee_url,
     address: b.address !== undefined ? str(b.address, 'address', { max: 160 }) : cur.address,
     active_palette: palette,
     operational_status: opStatus,

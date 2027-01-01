@@ -5,6 +5,7 @@ import { useCart } from '@/composables/useCart'
 import { useCatalog } from '@/composables/useCatalog'
 import { api, mediaUrl } from '@/lib/api'
 import { formatEstimate } from '@/lib/format'
+import { trackContact, trackInitiateCheckout, trackLead } from '@/lib/metaPixel'
 import { closeDialog, openDialog } from '@/lib/motion'
 
 const cart = useCart()
@@ -32,6 +33,14 @@ const confirmed = ref<{
 } | null>(null)
 
 watch(cart.open, async (v) => {
+  if (v && cart.items.value.length > 0 && !confirmed.value) {
+    trackInitiateCheckout({
+      content_ids: cart.items.value.map((i) => i.productId),
+      num_items: cart.totalQty.value,
+      value: cart.estMin.value,
+      currency: 'IDR',
+    })
+  }
   await nextTick()
   if (v) openDialog(dlg.value)
   else await closeDialog(dlg.value)
@@ -114,6 +123,13 @@ async function submitOrder() {
       estMax: res.estimated_max,
       waMessage: msg,
     }
+    trackLead({
+      content_name: 'Catalog Order',
+      content_ids: snapshot.map((i) => i.productId),
+      num_items: snapshot.reduce((sum, i) => sum + i.quantity, 0),
+      value: res.estimated_min,
+      currency: 'IDR',
+    })
     cart.clear()
     customerName.value = ''
     customerWa.value = ''
@@ -172,7 +188,7 @@ function toCustom() {
             </div>
           </div>
           <div class="mt-6 space-y-2.5">
-            <a :href="waLink" target="_blank" rel="noopener noreferrer" class="btn btn-primary w-full !min-h-12">Konfirmasi WhatsApp →</a>
+            <a :href="waLink" target="_blank" rel="noopener noreferrer" class="btn btn-primary w-full !min-h-12" @click="trackContact('cart_confirm_wa')">Konfirmasi WhatsApp →</a>
             <button type="button" class="btn btn-outline w-full" @click="close">← Kembali ke Katalog</button>
           </div>
         </div>

@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import { useHead } from '@unhead/vue'
 import { useCatalog } from '@/composables/useCatalog'
 import { mediaUrl } from '@/lib/api'
+import { trackContact, trackShopeeClick } from '@/lib/metaPixel'
 import { vReveal } from '@/lib/motion'
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL, absoluteUrl } from '@/lib/seo'
 import { formatPriceRange, formatShort } from '@/lib/format'
@@ -30,6 +31,11 @@ useHead({
 const featured = computed(() => products.value.filter((p) => p.is_featured).slice(0, 3))
 const big = computed(() => featured.value[0])
 const small = computed(() => featured.value.slice(1, 3))
+const waUrl = computed(() => `https://wa.me/${settings.value.whatsapp}`)
+const shopeeUrl = computed(() => {
+  const raw = settings.value.shopee_url?.trim() || ''
+  return /^https?:\/\//i.test(raw) ? raw : ''
+})
 
 const heroTitleLines = computed(() => {
   const raw = settings.value.hero_headline || 'Creative ideas. Tangible creations.'
@@ -82,6 +88,14 @@ const values = ['Creative', 'Industrial', 'Playful', 'Experimental', 'Approachab
             <span class="sm:hidden">Custom Order</span>
             <span class="hidden sm:inline">Diskusi Custom Order</span>
           </RouterLink>
+        </div>
+        <div v-if="shopeeUrl" class="hero-stagger mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-muted md:mt-4" style="--stagger: 4">
+          <span>Atau order langsung:</span>
+          <div class="inline-flex flex-wrap items-center gap-1">
+            <a :href="waUrl" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center rounded-lg px-2 font-bold text-primary underline decoration-primary/40 underline-offset-4 transition-colors hover:text-primary-deep hover:decoration-primary" @click="trackContact('hero_wa')">WhatsApp ↗</a>
+            <span class="text-ink/25" aria-hidden="true">·</span>
+            <a :href="shopeeUrl" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center rounded-lg px-2 font-bold text-primary underline decoration-primary/40 underline-offset-4 transition-colors hover:text-primary-deep hover:decoration-primary" @click="trackShopeeClick('hero_shopee')">Order via Shopee ↗</a>
+          </div>
         </div>
       </div>
 

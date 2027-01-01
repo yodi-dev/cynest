@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bool, int, mediaKey, slugify, str, strList, ValidationError } from '../server/lib/validate'
+import { bool, int, mediaKey, optionalHttpUrl, slugify, str, strList, ValidationError } from '../server/lib/validate'
 
 describe('server/lib/validate', () => {
   it('validates strings and required/max constraints', () => {
@@ -25,5 +25,14 @@ describe('server/lib/validate', () => {
     expect(mediaKey('products/seed/ganci-akrilik.webp')).toBe('products/seed/ganci-akrilik.webp')
     expect(() => mediaKey('../secret.webp')).toThrow(ValidationError)
     expect(() => mediaKey('products/a.svg')).toThrow(ValidationError)
+  })
+
+  it('validates optional http/https URLs', () => {
+    expect(optionalHttpUrl('', 'shopee_url')).toBe('')
+    expect(optionalHttpUrl('   ', 'shopee_url')).toBe('')
+    expect(optionalHttpUrl('https://shopee.co.id/cynest', 'shopee_url')).toBe('https://shopee.co.id/cynest')
+    expect(optionalHttpUrl('shopee.co.id/cynest', 'shopee_url')).toBe('https://shopee.co.id/cynest')
+    expect(() => optionalHttpUrl('javascript:alert(1)', 'shopee_url')).toThrow(ValidationError)
+    expect(() => optionalHttpUrl('not-a-url', 'shopee_url')).toThrow(ValidationError)
   })
 })
