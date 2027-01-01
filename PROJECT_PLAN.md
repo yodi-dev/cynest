@@ -114,6 +114,6 @@ Tidak ada *override* stack; seluruh komponen mengikuti *Default Tech Stack* agar
 
 ## 5. Status & Langkah Selanjutnya
 
-> **Status Saat Ini (`v0.12.0`):** **Fase 1 – Fase 4 & Fase 6 selesai.** Domain `https://cynest.my.id` sudah aktif beserta SEO teknis, fitur **Ganti Sandi Admin**, sistem **Motion & Micro-Interactions**, halaman **Tentang Studio** (`/tentang`), optimasi Mobile & iOS PWA, modul **Kalkulator Harga & HPP** (`/admin/kalkulator`), **Modal Preview Katalog Admin**, polish menyeluruh UI Admin, serta **bottom sheet menu `Lainnya`** (Konten Web, Kalkulator Harga, Pengaturan) & **badge status operasional di top bar mobile/tablet**.
+> **Status Saat Ini (`v0.13.0`):** **Fase 1 – Fase 4 & Fase 6 selesai.** Domain `https://cynest.my.id` sudah aktif beserta SEO teknis, fitur **Ganti Sandi Admin**, sistem **Motion & Micro-Interactions**, halaman **Tentang Studio** (`/tentang`), optimasi Mobile & iOS PWA, modul **Kalkulator Harga & HPP** (`/admin/kalkulator`), **Modal Preview Katalog Admin**, polish menyeluruh UI Admin, **bottom sheet menu `Lainnya`** & **badge status operasional**, serta **Meta Pixel SPA (`1680406850233003`, exclude `/admin`) & link toko Shopee dinamis**.
 
 Langkah berikutnya adalah melanjutkan **Fase 5** (QA end-to-end, uji PWA & mode offline iPad/mobile, audit keamanan, performa Lighthouse) serta **Fase 7** (Smoke Test menyeluruh di domain produksi `https://cynest.my.id`).
